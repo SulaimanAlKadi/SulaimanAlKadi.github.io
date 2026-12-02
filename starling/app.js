@@ -34,11 +34,8 @@ function goOffline() {
   const b = document.createElement("div");
   b.className = "note bad";
   b.style.cssText = "margin:1rem 0;font-size:.95rem";
-  b.innerHTML = `<b>No analysis engine is running.</b> This page drives a local
-    Python process, which does the work; on its own it cannot read your files.
-    Install the package and start it:
-    <code style="font-family:var(--mono)">pip install starling</code> then
-    <code style="font-family:var(--mono)">starling gui</code>.`;
+  b.innerHTML = `<b>The in-browser engine did not load.</b> Reload the page, or
+    email me for the program.`;
   const host = document.querySelector("main");
   if (host) host.insertBefore(b, host.firstChild);
 }
@@ -414,7 +411,7 @@ function drawMap() {
 
   // axes
   ctx.fillStyle = "#8a8a8a";
-  ctx.font = `${10 * dpr}px "IBM Plex Mono",monospace`;
+  ctx.font = `${10 * dpr}px "Roboto Mono",monospace`;
   ctx.textAlign = "right"; ctx.textBaseline = "middle";
   delayTicks(t0, t1, lin).forEach(tv => {
     const y = Y(tv);
@@ -556,13 +553,13 @@ function plotSpectra(id, lam, rows, taus, hasInf) {
     row.forEach((v, i) => { const x = X(i), y = Y(v); i ? c.lineTo(x, y) : c.moveTo(x, y); });
     c.stroke();
     c.fillStyle = cols[k % cols.length];
-    c.font = `${11 * dpr}px "IBM Plex Mono",monospace`;
+    c.font = `${11 * dpr}px "Roboto Mono",monospace`;
     c.textAlign = "right";
     c.fillText(hasInf && k === rows.length - 1 ? "non-decaying"
                : `${(+taus[k]).toPrecision(3)} ps`,
                cv.width - padR, padT + 11 * dpr + k * 13 * dpr);
   });
-  c.fillStyle = "#8a8a8a"; c.font = `${10 * dpr}px "IBM Plex Mono",monospace`;
+  c.fillStyle = "#8a8a8a"; c.font = `${10 * dpr}px "Roboto Mono",monospace`;
   c.textAlign = "left";
   c.fillText(`${lam[0].toFixed(0)} nm`, padL, cv.height - 6 * dpr);
   c.textAlign = "right";
@@ -1053,7 +1050,7 @@ function plotLine(id, x, rows, labels, xunit) {
     r.forEach((v, i) => { const xx = X(i), yy = Y(v); i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); });
     c.stroke();
   });
-  c.fillStyle = "#8a8a8a"; c.font = `${10 * dpr}px "IBM Plex Mono",monospace`;
+  c.fillStyle = "#8a8a8a"; c.font = `${10 * dpr}px "Roboto Mono",monospace`;
   c.textAlign = "left"; c.fillText(String(Math.round(x[0])), padL, cv.height - 6 * dpr);
   c.textAlign = "right";
   c.fillText(`${Math.round(x[x.length - 1])} ${xunit}`, cv.width - padR,
@@ -1080,7 +1077,7 @@ function plotHeat(id, m, xs, ys) {
   c.clearRect(0, 0, cv.width, cv.height);
   c.imageSmoothingEnabled = true;
   c.drawImage(buf, padL, 0, cv.width - padL - 8 * dpr, cv.height - padB);
-  c.fillStyle = "#8a8a8a"; c.font = `${10 * dpr}px "IBM Plex Mono",monospace`;
+  c.fillStyle = "#8a8a8a"; c.font = `${10 * dpr}px "Roboto Mono",monospace`;
   c.textAlign = "right"; c.textBaseline = "top";
   c.fillText(`${Math.round(ys[ys.length - 1])}`, padL - 5 * dpr, 2 * dpr);
   c.fillText(`${Math.round(ys[0])} cm`, padL - 5 * dpr, cv.height - padB - 12 * dpr);
@@ -1156,7 +1153,7 @@ function plotBand(id, lam, med, lo, hi) {
     row.forEach((v, i) => { const x = X(i), y = Y(v); i ? c.lineTo(x, y) : c.moveTo(x, y); });
     c.stroke();
   });
-  c.fillStyle = "#8a8a8a"; c.font = `${10 * dpr}px "IBM Plex Mono",monospace`;
+  c.fillStyle = "#8a8a8a"; c.font = `${10 * dpr}px "Roboto Mono",monospace`;
   c.textAlign = "left"; c.fillText(`${lam[0].toFixed(0)} nm`, padL, cv.height - 5 * dpr);
   c.textAlign = "right";
   c.fillText(`${lam[lam.length - 1].toFixed(0)} nm`, cv.width - padR, cv.height - 5 * dpr);

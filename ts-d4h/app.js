@@ -202,7 +202,7 @@
     spinToggles(mults, s);
     render();
     status('d' + res.n + (s.mode === 'corr' ? ', correlation at Dq/B = ' + s.cq : '') + ', ' + res.np + ' points, ' + cv.length +
-           ' curves' + (res.ohNames ? ' (Oh levels)' : ''), 'ok');
+           ' curves' + (res.ohNames ? ' (Oₕ levels)' : ''), 'ok');
   }
 
   function render() {

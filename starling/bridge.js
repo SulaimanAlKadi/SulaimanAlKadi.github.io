@@ -25,7 +25,7 @@
   }
 
   function startWorker() {
-    worker = new Worker('worker.js');
+    worker = new Worker('worker.js?v=2');
     worker.onmessage = function (ev) {
       var m = ev.data;
       if (m.type === 'progress') progress(m.msg);

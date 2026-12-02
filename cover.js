@@ -196,7 +196,7 @@ function measureRects(){
   rects.fill(0);
   const o = canvas.getBoundingClientRect();
   let i = 0;
-  for (const el of cover.querySelectorAll(".cover-text h1, .cover-text p, .cover-enter")) {
+  for (const el of cover.querySelectorAll(".cover-text .cover-title, .cover-text p, .cover-enter")) {
     if (i >= 16) break; const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     rects.set([r.left-o.left-6, r.top-o.top-4, r.right-o.left+6, r.bottom-o.top+4], i*4); i++;
   }

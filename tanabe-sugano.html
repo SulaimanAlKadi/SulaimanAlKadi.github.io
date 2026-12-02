@@ -10,8 +10,8 @@
 <meta name="description" content="Tanabe-Sugano diagrams for d1-d9 ions in tetragonal (D4h) ligand fields, computed in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
+<link rel="stylesheet" href="style.css?v=12">
 <link rel="stylesheet" href="ts-d4h/ts.css?v=14">
 </head>
 <body>
@@ -83,7 +83,7 @@
           <label>e<sub>&pi;</sub>(ax) <input id="aom-pa" type="number" step="100" value="500"></label>
           <label>in <select id="aom-u"><option value="cm">cm&#8315;&sup1; (with B above)</option><option value="B">units of B</option></select></label>
         </div>
-        <p class="cap">Four equatorial ligands A on &plusmn;x, &plusmn;y, two axial ligands L on &plusmn;z; &delta; = e(eq) &minus; e(ax). 10Dq = 3e<sub>&sigma;</sub>(eq) &minus; 4e<sub>&pi;</sub>(eq), Ds = (2/7)(&delta;<sub>&sigma;</sub> + &delta;<sub>&pi;</sub>), Dt = (2/35)(3&delta;<sub>&sigma;</sub> &minus; 4&delta;<sub>&pi;</sub>). Weaker axial ligands (&delta; &gt; 0) give Ds, Dt &gt; 0.</p>
+        <p class="cap">Four equatorial ligands A on &plusmn;x, &plusmn;y, two axial ligands L on &plusmn;z; &delta; = e(eq) &minus; e(ax). 10Dq = 3e<sub>&sigma;</sub>(eq) &minus; 4e<sub>&pi;</sub>(eq), Ds = (2/7)(&delta;<sub>&sigma;</sub> + &delta;<sub>&pi;</sub>), Dt = (2/35)(3&delta;<sub>&sigma;</sub> &minus; 4&delta;<sub>&pi;</sub>). Weaker axial ligands (&delta; &gt; 0) give Ds &gt; 0, and Dt &gt; 0 when 3&delta;<sub>&sigma;</sub> &gt; 4&delta;<sub>&pi;</sub>.</p>
         <p class="ss-status" id="aom-out"></p>
         <div class="loadrow">
           <button class="btn sm" id="aom-ts" type="button">Tanabe&ndash;Sugano cut through this point</button>
@@ -116,8 +116,8 @@
         <option value="custom">Custom: P0 + s&middot;u + t&middot;v</option>
       </select></label>
       <label class="s3-std"><span id="s3-q-name">Dq/B</span> <input id="s3-q" type="number" step="0.1"></label>
-      <label class="s3-std"><span id="s3-a-name">Ds/B</span> from <input id="s3-a0" type="number" step="0.1"> to <input id="s3-a1" type="number" step="0.1"></label>
-      <label class="s3-std"><span id="s3-b-name">Dt/B</span> from <input id="s3-b0" type="number" step="0.1"> to <input id="s3-b1" type="number" step="0.1"></label>
+      <label class="s3-std"><span id="s3-a-name">Ds/B</span> from <input id="s3-a0" type="number" step="0.1"> to <input id="s3-a1" type="number" step="0.1" aria-label="first axis, upper limit"></label>
+      <label class="s3-std"><span id="s3-b-name">Dt/B</span> from <input id="s3-b0" type="number" step="0.1"> to <input id="s3-b1" type="number" step="0.1" aria-label="second axis, upper limit"></label>
       <label class="s3-cus" hidden>P0 (Dq, Ds, Dt)/B <input id="s3-o" type="text" class="vec"></label>
       <label class="s3-cus" hidden>u <input id="s3-u" type="text" class="vec"></label>
       <label class="s3-cus" hidden>v <input id="s3-v" type="text" class="vec"></label>
@@ -162,9 +162,9 @@
   <section class="step" id="gm">
     <h2><span class="n">3</span> Ground state over (Dq, Ds, Dt)</h2>
     <div class="optrow">
-      <label>Dq/B from <input id="gm-q0" type="number" step="0.1"> to <input id="gm-q1" type="number" step="0.1"></label>
-      <label>Ds/B from <input id="gm-s0" type="number" step="0.1"> to <input id="gm-s1" type="number" step="0.1"></label>
-      <label>Dt/B from <input id="gm-t0" type="number" step="0.1"> to <input id="gm-t1" type="number" step="0.1"></label>
+      <label>Dq/B from <input id="gm-q0" type="number" step="0.1"> to <input id="gm-q1" type="number" step="0.1" aria-label="Dq/B upper limit"></label>
+      <label>Ds/B from <input id="gm-s0" type="number" step="0.1"> to <input id="gm-s1" type="number" step="0.1" aria-label="Ds/B upper limit"></label>
+      <label>Dt/B from <input id="gm-t0" type="number" step="0.1"> to <input id="gm-t1" type="number" step="0.1" aria-label="Dt/B upper limit"></label>
       <label>Grid <input id="gm-n" type="number" step="2" min="5" max="41"> per axis</label>
       <button data-goatcounter-click="tanabe-sugano-ground-state-map" class="btn primary sm" id="gm-go" type="button">Compute map</button>
       <progress id="gm-prog" max="1" value="0" hidden></progress>
@@ -194,7 +194,7 @@
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js" crossorigin="anonymous"></script>
 <script src="ts-d4h/engine.js?v=3"></script>
 <script src="ts-d4h/worker.js?v=4"></script>
-<script src="ts-d4h/app.js?v=10"></script>
+<script src="ts-d4h/app.js?v=11"></script>
 <script src="ts-d4h/surf.js?v=16"></script>
 <script src="ts-d4h/gmap.js?v=6"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

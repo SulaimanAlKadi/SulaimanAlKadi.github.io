@@ -4,7 +4,7 @@
   'use strict';
   function $(id) { return document.getElementById(id); }
   var CAPS = {
-    d6: 'd<sup>6</sup>, Dq/B = 2, over Ds/B &times; Dt/B: the 8 lowest surfaces, energies from the ground state. Colour marks the spin multiplicity, as on the interactive page.',
+    d6: 'd<sup>6</sup>, Dq/B = 2, over Ds/B &times; Dt/B: the 8 lowest surfaces, energies from the ground state. Color marks the spin multiplicity, as on the interactive page.',
     d7cone: 'd<sup>7</sup>, Ds = 0, over Dq/B &times; Dt/Dq: the two <sup>2</sup>E<sub>g</sub> states from <sup>2</sup>T<sub>1g</sub> and <sup>2</sup>T<sub>2g</sub>, drawn relative to their mean &Emacr;. They touch in a cone at Dq/B = 0.488, Dt = 0 (the dot), on the O<sub>h</sub> axis (dashed).'
   };
   var st = { p: 'd6', az: 0, el: 1 }, M = null, cache = {}, drag = null;

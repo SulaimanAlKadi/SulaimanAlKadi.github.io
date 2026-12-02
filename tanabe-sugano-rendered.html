@@ -10,9 +10,9 @@
 <meta name="description" content="D4h ligand-field energy surfaces rendered with Manim; drag to rotate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
-<link rel="stylesheet" href="ts-d4h/ts.css?v=13">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
+<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="ts-d4h/ts.css?v=14">
 </head>
 <body>
 
@@ -35,8 +35,8 @@
   <section class="step" id="mv">
     <div class="optrow">
       <label>View <select id="mv-preset">
-        <option value="d6">d6: the 8 lowest surfaces at Dq/B = 2</option>
-        <option value="d7cone">d7: the 2Eg cone on the Oh axis</option>
+        <option value="d6">d⁶: the 8 lowest surfaces at Dq/B = 2</option>
+        <option value="d7cone">d⁷: the ²Eg cone on the Oₕ axis</option>
       </select></label>
       <span class="mv-tilt" role="group" aria-label="Tilt">
         <button class="btn sm" type="button" data-tilt="-1" aria-label="Tilt up">&#9650;</button>
@@ -46,7 +46,7 @@
       <span class="ss-status" id="mv-status">Loading.</span>
     </div>
     <div class="mv-grid">
-      <div class="mv-stage" id="mv-stage" tabindex="0" aria-label="Rendered surfaces; drag or use the arrow keys to rotate">
+      <div class="mv-stage" id="mv-stage" tabindex="0" role="img" aria-label="Rendered surfaces; drag or use the arrow keys to rotate">
         <img id="mv-img" alt="" draggable="false">
         <div class="mv-load" id="mv-load"><span></span></div>
       </div>
@@ -61,7 +61,7 @@
 
 <footer><div class="wrap"><span>&copy; 2026 Sulaiman AlKadi</span><span>Runs entirely in your browser</span></div></footer>
 
-<script src="ts-d4h/viewer.js?v=3"></script>
+<script src="ts-d4h/viewer.js?v=4"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

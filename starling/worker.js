@@ -1,5 +1,5 @@
 /* Web worker that hosts the Starling Python engine so the page stays responsive. */
-importScripts('starling_src.js', 'engine.js');
+importScripts('starling_src.js?v=2', 'engine.js');
 
 var enginePromise = createStarlingEngine(function (msg) { postMessage({ type: 'progress', msg: msg }); });
 enginePromise.then(function () { postMessage({ type: 'ready' }); })

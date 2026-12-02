@@ -162,7 +162,7 @@
     tr.push('<tr><th>Family</th><td>' + pr.famName + ' (' + Math.round(100 * Math.max.apply(null, pr.famP)) + '%)</td></tr>');
     for (i = 0; i < 3; i++) tr.push('<tr><th>g<sub>' + (i + 1) + '</sub></th><td>' + pm(pr.g[i], pr.gs[i], 4) + ' <span class="src">' + pr.gsrc[i] + '</span></td></tr>');
     if (pr.nucName !== 'none') for (i = 0; i < 3; i++) tr.push('<tr><th>A<sub>' + (i + 1) + '</sub> / MHz</th><td>' + pm(pr.A[i], pr.As[i], 0) + ' <span class="src">' + pr.asrc[i] + '</span></td></tr>');
-    tr.push('<tr><th>FWHM Gaussian / Lorentzian, mT</th><td>' + pr.lwG.toFixed(3) + ' / ' + pr.lwL.toFixed(3) + '</td></tr>');
+    tr.push('<tr><th>Gaussian / Lorentzian FWHM / mT</th><td>' + pr.lwG.toFixed(3) + ' / ' + pr.lwL.toFixed(3) + '</td></tr>');
     tr.push('<tr><th>g-strain</th><td>' + pr.gS.map(function (v) { return v.toFixed(4); }).join(', ') + '</td></tr>');
     tr.push('<tr><th>H-strain / MHz</th><td>' + pr.HS.map(function (v) { return v.toFixed(0); }).join(', ') + '</td></tr>');
     if (pr.nucName !== 'none') tr.push('<tr><th>A-strain / MHz</th><td>' + pr.AS.map(function (v) { return v.toFixed(0); }).join(', ') + '</td></tr>');

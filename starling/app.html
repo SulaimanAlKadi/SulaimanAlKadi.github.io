@@ -10,17 +10,17 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
 <style>
 /* Site tokens, carried inline so the page works both inside the website and
    on its own from the local server. */
 :root{
   --bar:#efe5dc; --band:#fbf2ea; --paper:#fff; --panel:#f5f5f5;
-  --ink:#3a3a3a; --ink-2:#5f5f5f; --ink-3:#8a8a8a; --rule:#d9d9d9;
+  --ink:#3a3a3a; --ink-2:#5f5f5f; --ink-3:#6f6f6f; --rule:#d9d9d9;
   --heading:#333; --title-faint:#e8b9a4; --link:#8a2536; --accent:#a62e40;
   --ok:#2e7d55; --warn:#8a5d12; --bad:#a53c2a;
   --sans:"Lato","Segoe UI",Helvetica,Arial,sans-serif;
-  --mono:"IBM Plex Mono",Consolas,monospace;
+  --mono:"Roboto Mono",Consolas,monospace;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -79,7 +79,7 @@ table.t{width:100%;border-collapse:collapse;font-size:.9rem;
   font-variant-numeric:tabular-nums}
 table.t th,table.t td{text-align:left;padding:.42rem .5rem;
   border-bottom:1px solid var(--rule);vertical-align:top}
-table.t thead th{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;
+table.t thead th{font-size:.7rem;letter-spacing:.08em;
   color:var(--ink-3);font-weight:700}
 table.t td.n,table.t th.n{text-align:right;font-family:var(--mono);font-size:.84rem}
 table.t tr.on td{background:#fdf6f2}
@@ -171,7 +171,7 @@ many lifetimes the data actually support. Nothing is uploaded anywhere.</div></d
   <!-- ---------------------------------------------------------- 1. load -->
   <section class="step">
     <h2><span class="n">1</span> Load your data</h2>
-    <p class="lede">Drop one file, several, or a whole folder. Comma or tab separated
+    <p class="lede">Drop one file, several, or a whole folder. Comma- or tab-separated
     text from any instrument, Ultrafast Systems <code>.ufs</code>, or <code>.npz</code>.
     Delays may run down the first column or across the top row; it works out
     which from the numbers.</p>
@@ -216,7 +216,7 @@ many lifetimes the data actually support. Nothing is uploaded anywhere.</div></d
           <label><input type="checkbox" id="o-refine" checked> Joint refinement</label>
         </div>
         <p class="help">The physical model constrains time zero to a real group delay
-        through glass, so it cannot wander where the data are weak. Joint refinement
+        through the optics, so it cannot wander where the data are weak. Joint refinement
         fits the chirp, the instrument response and the lifetimes together, which is
         what keeps chirp uncertainty inside the lifetime error bars instead of
         quietly disappearing from them.</p>
@@ -256,8 +256,8 @@ many lifetimes the data actually support. Nothing is uploaded anywhere.</div></d
           <label><input type="checkbox" id="o-infinite" checked> Include a non-decaying component</label>
           <label><input type="checkbox" id="o-sequential"> Also give sequential spectra (EAS)</label>
         </div>
-        <p class="help">Choosing the number of exponentials is not really a statistics
-        question, so Starling does not pretend it is. It refits at each count and
+        <p class="help">Goodness-of-fit statistics alone tend to add components the data
+        cannot support, so Starling uses a stability test instead. It refits at each count and
         keeps the largest one whose lifetimes do not move when another component is
         added. A lifetime shorter than the instrument response is marked and never
         counted, however well it fits.</p>
@@ -285,7 +285,7 @@ many lifetimes the data actually support. Nothing is uploaded anywhere.</div></d
       <div class="inner">
         <div class="optrow">
           <label>window <input type="number" id="o-coh_lo" value="0.3" step="0.1"> to
-            <input type="number" id="o-coh_hi" value="3" step="0.1"> ps</label>
+            <input type="number" id="o-coh_hi" value="3" step="0.1" aria-label="coherence window upper limit in ps"> ps</label>
           <label>modes <input type="number" id="o-coh_modes" value="5" min="1" max="12" step="1"></label>
           <label>up to <input type="number" id="o-coh_max" value="1200" step="50"> cm&#8315;&#185;</label>
           <label>solvent
@@ -358,9 +358,9 @@ many lifetimes the data actually support. Nothing is uploaded anywhere.</div></d
       <label><input type="radio" name="fitmode" value="auto" checked>
         Work out how many exponentials</label>
       <label><input type="radio" name="fitmode" value="n"> Use exactly
-        <input type="number" id="f-n" value="2" min="1" max="6" step="1"></label>
+        <input type="number" id="f-n" value="2" min="1" max="6" step="1" aria-label="number of exponentials"></label>
       <label><input type="radio" name="fitmode" value="taus"> Start from
-        <input type="text" id="f-taus" placeholder="0.5, 12" size="10"> ps</label>
+        <input type="text" id="f-taus" placeholder="0.5, 12" size="10" aria-label="starting lifetimes in ps"> ps</label>
     </div>
 
     <details class="adv">
@@ -412,10 +412,10 @@ many lifetimes the data actually support. Nothing is uploaded anywhere.</div></d
         smear it.</p>
         <div class="optrow">
           <label>delays from <input type="number" id="f-dlo" placeholder="all"
-            step="0.1" size="6"> to <input type="number" id="f-dhi"
+            step="0.1" size="6"> to <input type="number" id="f-dhi" aria-label="delay upper limit"
             placeholder="all" step="0.1" size="6"> ps</label>
           <label>probe from <input type="number" id="f-wlo" placeholder="all"
-            step="1" size="6"> to <input type="number" id="f-whi"
+            step="1" size="6"> to <input type="number" id="f-whi" aria-label="probe upper limit"
             placeholder="all" step="1" size="6"> nm</label>
         </div>
         <p class="help">Worth narrowing when part of the probe is dead, or when
@@ -456,11 +456,13 @@ many lifetimes the data actually support. Nothing is uploaded anywhere.</div></d
         <dl class="kv">
           <dt>time-zero error, median</dt><dd>5.7 fs</dd>
           <dt>as a share of the response</dt><dd>2.0%</dd>
-          <dt>bad runs that were flagged</dt><dd>100%</dd>
-          <dt>lifetime error bars</dt><dd>calibrated to 1.03</dd>
+          <dt>worst run with no warning</dt><dd>22% of the response</dd>
+          <dt>lifetime error bars, z-score SD</dt><dd>1.03 (1.00 is exact)</dd>
         </dl>
         <p class="cap" style="margin-top:.9rem">Scored over 40 randomly drawn
-        experiments against known ground truth, and run end to end on measured
+        experiments against known ground truth; both runs with a time-zero error
+        above 25% of the response raised a warning. Lifetime error bars are from 80
+        repeats of one simulated experiment. Also run end to end on measured
         carotenoid and WS&#8322; data from two open archives.</p>
       </div>
     </div>
@@ -470,10 +472,10 @@ many lifetimes the data actually support. Nothing is uploaded anywhere.</div></d
 <footer><div class="wrap"><span>&copy; 2026 Sulaiman AlKadi</span>
 <span>Runs entirely on your machine</span></div></footer>
 
-<script src="starling_src.js"></script>
+<script src="starling_src.js?v=2"></script>
 <script src="engine.js"></script>
-<script src="bridge.js"></script>
-<script src="app.js?v=2"></script>
+<script src="bridge.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

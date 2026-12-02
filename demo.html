@@ -10,8 +10,8 @@
 <meta name="description" content="SuperSpinner: a neural network that reads spin-Hamiltonian parameters from a CW-EPR spectrum, running in the browser. Try it on held-out spectra or upload your own.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -28,7 +28,7 @@
 </header>
 
 <section class="title-band"><div class="wrap"><h1>SuperSpinner</h1></div></section>
-<div class="strip"><div class="wrap">Extracting spin Hamiltonian parameters for an S&nbsp;=&nbsp;½ system from a CW-EPR spectrum is often a labor- and computationally intensive task. SuperSpinner extracts the g and hyperfine tensors, with uncertainties, directly from a CW-EPR spectrum in less than a second. The program also identifies the central nucleus, the species family, linewidths and strains, and secondary species in a single pass. The network runs locally in your browser, and no data is uploaded or saved anywhere. Give the demo a try!</div></div>
+<div class="strip"><div class="wrap">Extracting spin-Hamiltonian parameters for an S&nbsp;=&nbsp;½ system from a CW-EPR spectrum is often a labor- and computation-intensive task. SuperSpinner extracts the g and hyperfine tensors, with uncertainties, directly from a CW-EPR spectrum in less than a second. The program also identifies the central nucleus, the species family, linewidths and strains, and secondary species in a single pass. The network runs locally in your browser, and no data is uploaded or saved anywhere. Give the demo a try!</div></div>
 
 <main class="wrap">
 
@@ -37,7 +37,7 @@
     <h2><span class="n">1</span> See it work</h2>
     <p class="lede">When training a neural network, one splits the dataset into a training set and a test set; because the model never sees the test set during training, the test set is what is used to assess its accuracy. Crucially, because this model is trained (mostly) on ideal synthetic spectra generated with EasySpin, it would not, on its own, learn to handle the problems that come with real measurements. The solution is to degrade the synthetic data deliberately. Here, this is done by choosing a random sweep window and point density and by adding noise (down to a signal-to-noise ratio of 2), drift, linear and nonlinear baselines, spikes, and broad background features. All of these are added on top of each simulated spectrum, which makes the training more robust. Mess around with the model yourself below!</p>
     <div class="loadrow">
-      <button data-goatcounter-click="superspinner-start" class="btn primary ss-start" type="button">Start (loads about 15 MB)</button>
+      <button data-goatcounter-click="superspinner-start" class="btn primary ss-start" type="button">Start (downloads about 16 MB)</button>
       <button class="btn primary ss-new" type="button" hidden>New random spectrum</button>
       <button class="btn ss-auto" type="button" hidden>Auto-run</button>
     </div>
@@ -64,7 +64,7 @@
   <!-- -------------------------------------------------------- 2. upload -->
   <section class="step" id="ss-upload">
     <h2><span class="n">2</span> Upload your own spectra</h2>
-    <p class="lede">Drop a continuous-wave spectrum from your spectrometer. Bruker BES3T (<code>.DSC</code> + <code>.DTA</code>), Bruker ESP/WinEPR (<code>.par</code> + <code>.spc</code>) or two-column text with field and intensity. The microwave frequency and modulation amplitude are read from the file when it carries them. The file is read in this tab and never leaves your computer.</p>
+    <p class="lede">Drop a continuous-wave spectrum from your spectrometer. Bruker BES3T (<code>.DSC</code> + <code>.DTA</code>), Bruker ESP/WinEPR (<code>.par</code> + <code>.spc</code>), or two-column text with field and intensity. The microwave frequency and modulation amplitude are read from the file when it carries them. The file is read in this tab and never leaves your computer.</p>
     <div class="dropzone" id="up-drop">
       <b>Drop files here</b>
       <span>.DSC + .DTA &nbsp;·&nbsp; .par + .spc &nbsp;·&nbsp; .txt &nbsp;.csv &nbsp;.dat &nbsp;.asc</span>
@@ -107,7 +107,7 @@
   <!-- ------------------------------------------------------- 3. how -->
   <section class="step">
     <h2><span class="n">3</span> How it works</h2>
-    <p class="lede">A one-dimensional ResNet with dilated convolutions feeds two Transformer layers and a set of multi-task heads. The g turning points and the outer hyperfine lines are localized by keypoint heatmaps decoded with a soft-argmax, which gives sub-pixel field positions where direct regression plateaus; direct regression heads supply the remaining parameters and serve as the fallback when a line falls outside the measured window. The training set is 60,000 EasySpin simulations of S&nbsp;=&nbsp;½ centers drawn from eight chemically informed prior families, mixed on the fly with secondary species and measurement artifacts. On 3,000 held-out spectra the median error in g is 0.003 and the central nucleus is identified blind three times out of four. The prediction is also a good starting point for a conventional EasySpin refinement.</p>
+    <p class="lede">A one-dimensional ResNet with dilated convolutions feeds two Transformer layers and a set of multi-task heads. The g turning points and the outer hyperfine lines are localized by keypoint heatmaps decoded with a soft-argmax, which gives sub-pixel field positions where direct regression plateaus; direct regression heads supply the remaining parameters and serve as the fallback when a line falls outside the measured window. The training set is over 60,000 EasySpin simulations of S&nbsp;=&nbsp;½ centers drawn from eight chemically informed prior families, mixed on the fly with secondary species and measurement artifacts. On 3,000 held-out spectra the median error in g is 0.003 and the central nucleus is identified blind three times out of four. The prediction is also a good starting point for a conventional EasySpin refinement.</p>
   </section>
 </main>
 
@@ -115,7 +115,7 @@
 
 <pre id="ss-log" hidden></pre>
 <script src="superspinner/demo.js?v=5"></script>
-<script src="superspinner/upload.js?v=5"></script>
+<script src="superspinner/upload.js?v=6"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
