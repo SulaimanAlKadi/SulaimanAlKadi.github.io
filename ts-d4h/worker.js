@@ -1,4 +1,4 @@
-/* Sweeps for the D4h Tanabe-Sugano page: 1D cuts and 2D grids of labelled levels. Conventions: TS_D4h/PLAN.md.
+/* Sweeps for the D4h Tanabe-Sugano page: 1D cuts and 2D grids of labelled levels.
    Runs as a Web Worker (new Worker('ts-d4h/worker.js')) or as a plain script after engine.js, where it adds
    TSD4h.sweep and TSD4h.maps for the main thread.
 
@@ -165,7 +165,7 @@
     };
   }
 
-  // ---------------------------------------------------------------- conical intersections
+  // conical intersections
   // Same-block neighbours (k, k+1) only (different blocks cross freely). Candidates are local minima of their
   // gap on the grid; each is refined by Newton steps on the two degeneracy conditions of the 2 x 2 model in
   // the pair's eigenvectors, h11 = h22 and h12 = 0 (exact to first order in the step), and accepted when the gap

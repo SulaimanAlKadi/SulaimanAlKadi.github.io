@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
-<link rel="stylesheet" href="ts-d4h/ts.css?v=14">
+<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="ts-d4h/ts.css?v=15">
 </head>
 <body>
 
@@ -48,7 +48,7 @@
     </div>
   </details>
 
-  <!-- ------------------------------------------------------------ 1. cut -->
+  <!-- 1. cut -->
   <section class="step" id="ts-cut">
     <h2><span class="n">1</span> Energy levels along a cut</h2>
     <div class="optrow">
@@ -106,7 +106,7 @@
     <p class="cap" id="ts-conv">Energies in units of B, with C/B as set and F<sub>0</sub> dropped. Along the cut Ds = (Ds/Dq)&middot;Dq and Dt = (Dt/Dq)&middot;Dq; Ds, Dt &gt; 0 means weaker axial ligands (elongation along z). Each curve is the k-th state of one (2S+1, &Gamma;) block of D<sub>4h</sub>; at Ds = Dt = 0 the curves are the O<sub>h</sub> levels. Color marks the spin multiplicity. The correlation diagram holds Dq fixed and runs (Ds, Dt) = &tau;&middot;(right-end values) from &tau; = &minus;1 through the O<sub>h</sub> point &tau; = 0 to &tau; = 1. In cm<sup>&minus;1</sup> mode every energy is multiplied by B, here and in sections 2 and 3; the inputs stay in units of B. The CSV holds the curves shown, in the units shown.</p>
   </section>
 
-  <!-- ------------------------------------------------------- 2. surfaces -->
+  <!-- 2. surfaces -->
   <section class="step" id="s3">
     <h2><span class="n">2</span> Energy surfaces over a plane</h2>
     <div class="optrow">
@@ -158,7 +158,7 @@
     <p class="cap">Searched between neighboring states of the same (2S+1, &Gamma;) block: gap minima on the grid, refined until the gap is below 10<sup>&minus;6</sup> B and kept only if the lower state&rsquo;s eigenvector changes sign around a small loop. Markers (diamonds; open circles on the O<sub>h</sub> axis Ds = Dt = 0) appear when both surfaces are shown; click a row to show them. Pairs degenerate over the whole plane are not cones and are skipped.</p>
   </section>
 
-  <!-- --------------------------------------------------- 3. ground-state map -->
+  <!-- 3. ground-state map -->
   <section class="step" id="gm">
     <h2><span class="n">3</span> Ground state over (Dq, Ds, Dt)</h2>
     <div class="optrow">
@@ -187,16 +187,23 @@
     </div>
     <p class="cap">Each voxel is colored by the lowest (2S+1, &Gamma;) level there; boundaries are the zero isosurfaces of E<sub>&Gamma;</sub> &minus; min over the other blocks. The legend gives each domain&rsquo;s share of the box; its boxes show or hide a domain in the 3D view. Click a voxel or a slice cell to open the fixed-ratio cut through it in section 1 (the dotted line marks its Dq).</p>
   </section>
+
+  <section class="step">
+    <h2>Notes and references</h2>
+    <p style="font-size:.9rem">Last updated December 2026.</p>
+    <p style="font-size:.9rem"><b>Known issues.</b> No spin&ndash;orbit coupling. d<sup>1</sup>&ndash;d<sup>9</sup> in D<sub>4h</sub> only.</p>
+    <p style="font-size:.9rem"><b>References.</b> Y. Tanabe and S. Sugano, <i>J. Phys. Soc. Jpn.</i> 9, 753 and 766 (1954). Tetragonal parameters Ds and Dt and the angular overlap model as in B. N. Figgis and M. A. Hitchman, <i>Ligand Field Theory and Its Applications</i> (Wiley-VCH, 2000).</p>
+  </section>
 </main>
 
-<footer><div class="wrap"><span>&copy; 2026 Sulaiman AlKadi</span><span>Runs entirely in your browser</span></div></footer>
+<footer><div class="wrap"><span>&copy; 2026 Sulaiman AlKadi</span><span></span></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js" crossorigin="anonymous"></script>
-<script src="ts-d4h/engine.js?v=3"></script>
-<script src="ts-d4h/worker.js?v=4"></script>
-<script src="ts-d4h/app.js?v=11"></script>
-<script src="ts-d4h/surf.js?v=16"></script>
-<script src="ts-d4h/gmap.js?v=6"></script>
+<script src="ts-d4h/engine.js?v=4"></script>
+<script src="ts-d4h/worker.js?v=5"></script>
+<script src="ts-d4h/app.js?v=12"></script>
+<script src="ts-d4h/surf.js?v=17"></script>
+<script src="ts-d4h/gmap.js?v=7"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

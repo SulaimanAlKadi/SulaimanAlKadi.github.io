@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var TS = window.TSD4h, F = window.TSFmt;
-  // validated on all pairs (dataviz validator); a sixth or later domain folds into grey, still labelled
+  // a sixth or later domain folds into grey, still labelled
   var DCOL = ['#a62e40', '#2a78d6', '#1baf7a', '#eda100', '#5a3d8c'], OTHER = '#8a8a8a';
   var IRR = ['A1g', 'A2g', 'B1g', 'B2g', 'Eg'], AX = { q: 'Dq/B', s: 'Ds/B', t: 'Dt/B' };
   var DEF = { gq0: 0.5, gq1: 3.5, gs0: -1.5, gs1: 1.5, gt0: -0.75, gt1: 0.75, gn: 21, gv: 'both', gax: 't', gi: '', ggo: 0 };
@@ -72,7 +72,7 @@
   }
   function schedule() { if (!last) return; clearTimeout(timer); timer = setTimeout(run, 300); }
 
-  // ---------------------------------------------------------------- data
+  // data
   function idx(res, v) { var iq = v % res.nq, r = (v - iq) / res.nq, is = r % res.ns; return [iq, is, (r - is) / res.ns]; }
   function fieldOf(res, v) { var i = idx(res, v); return { Dq: res.q[i[0]], Ds: res.s[i[1]], Dt: res.t[i[2]] }; }
 
@@ -213,7 +213,7 @@
   }
   function publish() { window.TSPage3G = { res: last.res, s: last.s, dom: last.dom, pos: last.pos, slice: last.slice, openAt: openAt, fieldOf: fieldOf }; }
 
-  // ---------------------------------------------------------------- export: one row per voxel, units shown
+  // export: one row per voxel, units shown
   function groundCSV() {
     var res = last.res, U = F.units(), un = U.cm ? ' (cm-1)' : '/B', g = F.g10, rows = ['Dq' + un + ',Ds' + un + ',Dt' + un + ',ground term'];
     for (var v = 0; v < res.nv; v++) {
@@ -223,7 +223,7 @@
     return rows.join('\n') + '\n';
   }
 
-  // ---------------------------------------------------------------- wiring
+  // wiring
   function init() {
     if (!window.Plotly || !F) return;
     var h = readHash();

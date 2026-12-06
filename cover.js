@@ -9,7 +9,7 @@ const cover = document.getElementById("cover");
 if (!cover || !root.classList.contains("cover-on")) { if (cover) cover.remove(); return; }
 const canvas = cover.querySelector("canvas");
 
-// ---------- tunables (identical to the standalone demo) ------------------------------------------
+// tunables
 const SHOW_MS     = 10000;  // how long the cover stays before giving way to the page
 const FADE_MS     = 900;    // cross-fade into the page
 const SIM_SCALE   = 0.26;   // simulation cells per CSS pixel
@@ -130,7 +130,7 @@ gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
 for (const p of [pSim,pShow]) { const a=gl.getAttribLocation(p,"a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0); }
 
-// ---------- state ---------------------------------------------------------------------------------
+// state
 let cssW=0, cssH=0, W=0, H=0, dpr=1, simW=0, simH=0;
 let tex=[null,null], fbo=[null,null], cur=0, nucCount=0, bulkStep=0;
 const nucArr = new Float32Array(20);
@@ -202,7 +202,7 @@ function measureRects(){
   }
 }
 
-// ---------- pointer ---------------------------------------------------------------------------------
+// pointer
 const mouse = {x:-1e4, y:-1e4, on:0, amt:0, down:false, moved:false};
 let pulseAt = null, prevC = null; const stirs = [];
 const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -219,7 +219,7 @@ on(cover, "pointerleave", () => { mouse.on = 0; });
 on(cover, "pointerdown", e => { if (e.target.closest(".cover-enter")) return; const [x,y]=local(e); mouse.down=true; mouse.moved=false; mouse.x=x; mouse.y=y; });
 on(window, "pointerup", e => { if (mouse.down && !mouse.moved) { const [x,y]=local(e); pulseAt = toSim(x,y); } mouse.down=false; });
 
-// ---------- leaving -----------------------------------------------------------------------------------
+// leaving
 let raf = 0, leaving = false, shown = 0;
 const bar = cover.querySelector(".cover-enter .bar i");
 function leave(){
@@ -243,7 +243,7 @@ for (const a of document.querySelectorAll(".topbar a")) {
 }
 on(window, "resize", onResize);
 
-// ---------- loop ----------------------------------------------------------------------------------------
+// loop
 rebuild();
 let last = performance.now(), stepDebt = 0;
 function frame(now){

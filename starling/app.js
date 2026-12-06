@@ -1,10 +1,5 @@
-/* Starling — browser front end.
- *
- * Holds no analysis of its own. Every number on the page came back from the
- * Python package over the JSON API in server.py, which is the same code the
- * command line runs. This file collects options, shows what came back, and
- * stays out of the way.
- */
+/* Starling: browser front end. The analysis itself is the Python package
+ * (starling_src.js), called through the same JSON API as the command line. */
 "use strict";
 
 const S = { sets: [], active: null, mapKind: "raw", tab: "map", busy: false,
@@ -62,7 +57,7 @@ async function api(route, body) {
   return j;
 }
 
-/* ------------------------------------------------------------- options */
+/* options */
 function opts() {
   const v = id => $("#o-" + id);
   const num = id => +v(id).value;
@@ -98,7 +93,7 @@ function opts() {
   };
 }
 
-/* --------------------------------------------------------------- files */
+/* files */
 const OK_EXT = /\.(csv|txt|dat|tsv|asc|npz|ufs)$/i;
 
 function readFile(file) {
@@ -168,7 +163,7 @@ function picker(dir) {
   inp.click();
 }
 
-/* ------------------------------------------------------- dataset table */
+/* dataset table */
 function renderSets() {
   const has = S.sets.length > 0;
   $("#dswrap").hidden = !has;
@@ -214,7 +209,7 @@ function hint() {
   $("#b-run").disabled = S.busy || !n;
 }
 
-/* ---------------------------------------------------------------- tabs */
+/* tabs */
 const TABS = [["map", "Map"], ["kin", "Lifetimes"], ["comp", "Components"],
               ["coh", "Coherence"], ["post", "Posterior"],
               ["series", "Series"], ["fluence", "Fluence"], ["report", "Report"]];
@@ -234,7 +229,7 @@ function showTab() {
   if (S.tab === "fluence") renderFluence();
 }
 
-/* -------------------------------------------------------------- colour */
+/* colour */
 const STOPS = [[29,63,79],[74,139,163],[201,219,225],[247,244,240],
                [232,185,191],[201,107,120],[166,46,64]];
 function cmap(v) {
@@ -270,7 +265,7 @@ function sizeCanvas(cv, cssHeight) {
   return dpr;
 }
 
-/* ----------------------------------------------------------------- map */
+/* map */
 let MAP = null;
 
 /* Linear within +-lin ps, logarithmic beyond. Returns a monotonic coordinate;
@@ -482,7 +477,7 @@ function drawOverlay() {
   }
 }
 
-/* ----------------------------------------------------------- lifetimes */
+/* lifetimes */
 function renderKin() {
   const d = activeSet(), host = $("#pane-kin");
   const k = d && d.result && d.result.stages.kinetics;
@@ -569,7 +564,7 @@ function plotSpectra(id, lam, rows, taus, hasInf) {
   c.fillText(`-${(mx).toExponential(1)}`, 2 * dpr, cv.height - padB + 2 * dpr);
 }
 
-/* ---------------------------------------------------------- components */
+/* components */
 function renderComp() {
   const d = activeSet(), host = $("#pane-comp");
   const r = d && d.result;
@@ -613,7 +608,7 @@ function renderComp() {
   host.innerHTML = h || `<p class="muted">Nothing to show.</p>`;
 }
 
-/* ----------------------------------------------------------- fitting */
+/* fitting */
 const numOr = (id, d) => {
   const v = ($(id).value || "").trim();
   return v === "" ? d : (isFinite(+v) ? +v : d);
@@ -874,7 +869,7 @@ function plotTraces(id, traces) {
   g.fillText("delay / ps", (L + W - R) / 2, H - 4 * dpr);
 }
 
-/* -------------------------------------------------------------- series */
+/* series */
 function renderSeries() {
   const host = $("#pane-series"), r = S.shared;
   if (!r) {
@@ -904,7 +899,7 @@ function renderSeries() {
       </div></div>`;
 }
 
-/* -------------------------------------------------------------- report */
+/* report */
 function renderReport() {
   const d = activeSet(), host = $("#pane-report");
   if (!d) { host.innerHTML = `<p class="muted">No dataset selected.</p>`; return; }
@@ -984,7 +979,7 @@ async function doExport(kind) {
   } catch (e) { status(e.message, "bad"); }
 }
 
-/* ------------------------------------------------------------ coherence */
+/* coherence */
 function renderCoh() {
   const d = activeSet(), host = $("#pane-coh");
   const c = d && d.coh;
@@ -1088,7 +1083,7 @@ function plotHeat(id, m, xs, ys) {
              cv.height - padB + 4 * dpr);
 }
 
-/* ------------------------------------------------------------- posterior */
+/* posterior */
 function renderPost() {
   const d = activeSet(), host = $("#pane-post");
   const p = d && d.post;
@@ -1159,7 +1154,7 @@ function plotBand(id, lam, med, lo, hi) {
   c.fillText(`${lam[lam.length - 1].toFixed(0)} nm`, cv.width - padR, cv.height - 5 * dpr);
 }
 
-/* --------------------------------------------------------------- fluence */
+/* fluence */
 function renderFluence() {
   const host = $("#pane-fluence");
   if (host.dataset.built) return;
@@ -1259,7 +1254,7 @@ function renderFluence() {
 function renderAll() { renderMapPane(); renderKin(); renderComp();
                        renderSeries(); renderReport(); }
 
-/* ----------------------------------------------------------------- run */
+/* run */
 async function run() {
   const chosen = S.sets.filter(d => d.sel);
   if (!chosen.length) return;
@@ -1331,7 +1326,7 @@ async function run() {
   }
 }
 
-/* ---------------------------------------------------------------- boot */
+/* boot */
 function wire() {
   $("#b-files").onclick = () => picker(false);
   $("#b-folder").onclick = () => picker(true);
@@ -1356,7 +1351,7 @@ function wire() {
       $("#o-shared_kinetics").checked = true;
       $("#o-descatter").checked = true;
       renderSets();
-      status("Example loaded. Press “Correct everything”.", "ok");
+      status("Example loaded. Press “Run correction”.", "ok");
     } catch (e) { status(e.message, "bad"); }
   };
 

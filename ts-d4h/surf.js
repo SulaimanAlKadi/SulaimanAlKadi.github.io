@@ -115,7 +115,7 @@
   }
   function schedule() { if (!last) return; clearTimeout(timer); timer = setTimeout(run, 300); }
 
-  // ---------------------------------------------------------------- data -> surfaces
+  // data -> surfaces
   function fieldAt(pl, a, b) {
     var m = pl.map;
     function at(c) { return c[0] + c[1] * a + c[2] * b + c[3] * a * b; }
@@ -152,7 +152,7 @@
            (res.cis ? ', ' + res.cis.length + ' conical intersection' + (res.cis.length === 1 ? '' : 's') : ''), 'ok');
   }
 
-  // ---------------------------------------------------------------- selection
+  // selection
   function lowest(N) {
     sel = {};
     last.surf.slice().sort(function (x, y) { return x.min - y.min; }).slice(0, N).forEach(function (u) { sel[u.key] = 1; });
@@ -198,7 +198,7 @@
     });
   }
 
-  // ---------------------------------------------------------------- plot
+  // plot
   // MATLAB surf / Desmos-style rendering: orthographic camera, opaque lit surfaces, each shaded dark -> light
   // along E within its spin hue (one shared energy scale), thin mesh lines, a clean box. Only the shown surfaces
   // become traces (the CI markers are the last trace).
@@ -273,7 +273,7 @@
   }
   function restyle() { plot(); syncGroupBoxes(); }
 
-  // ---------------------------------------------------------------- conical intersections
+  // conical intersections
   // markers for the cones whose two surfaces are both shown; open circles = on the Oh axis (Ds = Dt = 0)
   function ciZ(c) { return last.s.gs ? c.Erel : c.E; }
   function ciPair(c) { return F.keyHTML(c.lower, last.sc) + ' / ' + F.keyHTML(c.upper, last.sc); }
@@ -304,7 +304,7 @@
       (U.cm ? 'E' + un : 'E/B') + (last.s.gs ? ' (from ground)' : '') + '</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
   }
 
-  // ---------------------------------------------------------------- export: the shown surfaces on the grid, units shown
+  // export: the shown surfaces on the grid, units shown
   function surfCSV() {
     var res = last.res, s = last.s, np = res.np, U = F.units(), P = PLANES[s.pl], A = F.axis(P.an, U), Bx = F.axis(P.bn, U);
     var pl = plane(s), un = U.cm ? ' (cm-1)' : '/B', on = last.surf.filter(function (u) { return sel[u.key]; }), g = F.g10;
@@ -321,7 +321,7 @@
     return rows.join('\n') + '\n';
   }
 
-  // ---------------------------------------------------------------- wiring
+  // wiring
   function init() {
     if (!window.Plotly || !F) return;
     var h = readHash();

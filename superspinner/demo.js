@@ -26,7 +26,7 @@
   var css = getComputedStyle(document.documentElement);
   var tok = function (n) { return css.getPropertyValue(n).trim(); };
 
-  // ------------------------------------------------------------------ helpers
+  // helpers
   var R = Math.random;
   function logu(a, b) { return Math.exp(Math.log(a) + R() * (Math.log(b) - Math.log(a))); }
   function randn() { var u = 1 - R(), v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -34,7 +34,7 @@
   function softmax(a) { var m = -1e30, i; for (i = 0; i < a.length; i++) if (a[i] > m) m = a[i]; var e = [], z = 0; for (i = 0; i < a.length; i++) { e[i] = Math.exp(a[i] - m); z += e[i]; } return e.map(function (v) { return v / z; }); }
   function median(a) { var b = Array.from(a).sort(function (x, y) { return x - y; }); var n = b.length; return n % 2 ? b[(n - 1) / 2] : 0.5 * (b[n / 2 - 1] + b[n / 2]); }
 
-  // ------------------------------------------------------------------ loading
+  // loading
   function load(setStatus) {
     if (loadPromise) return loadPromise;
     setStatus = setStatus || function () {};
@@ -55,7 +55,7 @@
         setStatus('Loading spectrum bank…');
         await loadScript(BASE + 'bank.js');
         meta = window.SS_BANK.meta; bank = new Int16Array(b64ToBytes(window.SS_BANK.bin_b64).buffer);
-        setStatus('Loading SuperSpinner (19 MB)…');
+        setStatus('Loading SuperSpinner…');
         await loadScript(BASE + 'superspinner.onnx.js');
         var modelBytes = b64ToBytes(window.SS_MODEL_B64); window.SS_MODEL_B64 = null;
         session = await ort.InferenceSession.create(modelBytes, { executionProviders: ['wasm'] });
@@ -63,7 +63,7 @@
         setStatus('Loading spectrum bank…');
         var mj = await fetch(BASE + 'bank.json'); meta = await mj.json();
         var bb = await fetch(BASE + 'bank.bin'); bank = new Int16Array(await bb.arrayBuffer());
-        setStatus('Loading SuperSpinner (14.5 MB)…');
+        setStatus('Loading SuperSpinner…');
         session = await ort.InferenceSession.create(BASE + 'superspinner.onnx', { executionProviders: ['wasm'] });
       }
       setStatus('Ready.');
@@ -71,7 +71,7 @@
     return loadPromise;
   }
 
-  // ------------------------------------------------------------------ preprocessing (mirrors grid.resample_to_grid + infer.preprocess)
+  // preprocessing (mirrors grid.resample_to_grid + infer.preprocess)
   // spec = {B_mT: Float64Array ascending or descending, y, nu_GHz}; offset shifts the field axis (TTA)
   function preprocess(spec, offset) {
     offset = offset || 0;
@@ -117,7 +117,7 @@
     return { x: new ort.Tensor('float32', xx, [1, 3, N]), s: new ort.Tensor('float32', s, [1, 15]) };
   }
 
-  // ------------------------------------------------------------------ decoding (mirrors infer.Predictor.predict)
+  // decoding (mirrors infer.Predictor.predict)
   function destd(name, v) { var nm = meta.norm[name]; var o = []; for (var i = 0; i < v.length; i++) o[i] = v[i] * nm.std[i] + nm.mean[i]; return o; }
   function itG(t) { return t * 0.3 + 2; }
   function itA(t) { return 5 * Math.pow(10, t) - 5; }
@@ -259,7 +259,7 @@
     return L.concat(['']).concat(V).join('\n');
   }
 
-  // ------------------------------------------------------------------ first-order powder simulation (for the overlay), canonical grid
+  // first-order powder simulation (for the overlay), canonical grid
   function simulate(g, A, nuc, lwG, lwL, HS, nu, modamp) {
     var iso = ISO[nuc] || [], i, k;
     var magFrac = 0; iso.forEach(function (s) { magFrac += s[0]; });
@@ -311,7 +311,7 @@
     return simulate(pr.g, pr.nucName === 'none' ? [0, 0, 0] : pr.A, pr.nucName, pr.lwG, pr.lwL, pr.HS, nu, modamp);
   }
 
-  // ------------------------------------------------------------------ plot
+  // plot
   function ticks(Blo, Bhi) {
     var span = Bhi - Blo, step = 100;
     [1, 2, 5, 10, 20, 50, 100].some(function (s) { if (span / s <= 8) { step = s; return true; } return false; });
@@ -388,7 +388,7 @@
     ctx.fillStyle = tok('--ink-3'); ctx.fillText('g turning-point heatmaps', pad.l + 4, hmTop - 2);
   }
 
-  // ------------------------------------------------------------------ public engine
+  // public engine
   window.SuperSpinner = {
     load: load, isReady: function () { return !!session; }, meta: function () { return meta; },
     preprocess: preprocess, predict: predict, reconstruct: reconstruct, renderPlot: renderPlot, toEasySpin: toEasySpin,
@@ -513,7 +513,7 @@
     tr.push('<tr><th>SNR</th><td>' + (cs.snr < 10 ? cs.snr.toFixed(1) : Math.round(cs.snr)) + '</td><td>' + (pr.snr < 10 ? pr.snr.toFixed(1) : Math.round(pr.snr)) + '</td></tr>');
     table.innerHTML = tr.join('');
     noteEl.textContent = 'This measurement: ' + cs.notes.join(' · ') + '.';
-    timeEl.textContent = 'network forward pass ' + last.ms.toFixed(0) + ' ms in your browser';
+    timeEl.textContent = '';
   }
 
   btnStart.addEventListener('click', start);
@@ -525,22 +525,4 @@
   chkFit.addEventListener('change', render);
   window.addEventListener('resize', render);
 
-  // headless self-test: demo.html?ss=auto&runs=N logs one JSON line per case into #ss-log
-  var qs = new URLSearchParams(location.search);
-  if (qs.get('ss') === 'auto') {
-    var logEl = document.getElementById('ss-log');
-    start().then(async function () {
-      var runs = parseInt(qs.get('runs') || '20', 10);
-      if (qs.get('hint') === '1') chkHint.checked = true;
-      for (var r = 0; r < runs; r++) {
-        await runOnce();
-        var L = last, row = L.cs.row, pr = L.pr;
-        if (logEl) logEl.textContent += JSON.stringify({ fam: row.family, nuc: row.nuc, nucPred: pr.nucName, hint: !!L.cs.hintNuc,
-          dg: pr.g.map(function (v, i) { return +(Math.abs(v - row.g[i])).toFixed(5); }), gsrc: pr.gsrc,
-          dA: row.nuc === 'none' ? null : pr.A.map(function (v, i) { return +Math.abs(v - row.A[i]).toFixed(1); }),
-          snr: +L.cs.snr.toFixed(1), snrPred: +pr.snr.toFixed(1), ms: +L.ms.toFixed(0), notes: L.cs.notes }) + '\n';
-      }
-      if (logEl) logEl.textContent += 'DONE\n';
-    });
-  }
 })();

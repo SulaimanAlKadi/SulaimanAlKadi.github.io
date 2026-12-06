@@ -1,5 +1,5 @@
-/* D4h Tanabe-Sugano page: controls, sweep requests and the 1D cut plot. Conventions: TS_D4h/PLAN.md.
-   Sweeps run in ts-d4h/worker.js (falls back to the main thread; ?sync forces it, for headless checks). */
+/* D4h Tanabe-Sugano page: controls, sweep requests and the 1D cut plot.
+   Sweeps run in ts-d4h/worker.js (falls back to the main thread). */
 (function () {
   'use strict';
   var TS = window.TSD4h;
@@ -14,7 +14,7 @@
   var sync = /[?&]sync\b/.test(location.search), useWorker = !sync && typeof Worker !== 'undefined';
   var worker = null, busy = false, reqId = 0, pending = null, last = null, timer = null;
 
-  // ---------------------------------------------------------------- labels
+  // labels
   function termHTML(mult, irrep) {                       // 4, 'T1g' -> <sup>4</sup>T<sub>1g</sub>
     return '<sup>' + mult + '</sup>' + irrep.charAt(0) + '<sub>' + irrep.slice(1) + '</sub>';
   }
@@ -42,7 +42,7 @@
   }
   var D4_ORB = ['b<sub>2g</sub>', 'e<sub>g</sub>', 'a<sub>1g</sub>', 'b<sub>1g</sub>'], OH_ORB = ['t<sub>2g</sub>', 'e<sub>g</sub>'];
 
-  // ---------------------------------------------------------------- state <-> controls <-> URL hash
+  // state <-> controls <-> URL hash
   function readHash() {
     var s = JSON.parse(JSON.stringify(DEF));
     location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
@@ -102,7 +102,7 @@
     setHash(Object.keys(DEF), parts);
   }
 
-  // ---------------------------------------------------------------- sweep requests
+  // sweep requests
   function request(s) {
     if (s.mode === 'corr') {                             // a in [0, 1] runs tau = 2a - 1 from -1 to 1
       return {
@@ -150,7 +150,7 @@
   }
   function schedule() { clearTimeout(timer); timer = setTimeout(run, 150); }
 
-  // ---------------------------------------------------------------- plot
+  // plot
   function curves(res) {
     var np = res.np, out = [];
     if (res.ohNames) {
@@ -266,7 +266,7 @@
   }
   var wasNarrow = null;
 
-  // ---------------------------------------------------------------- export (what is drawn, in the units shown)
+  // export (what is drawn, in the units shown)
   function g10(x) { return String(+x.toPrecision(10)); }
   function cutCSV() {
     var res = last.res, s = last.s, np = res.np, f = s.u === 'cm' ? s.bcm : 1, un = s.u === 'cm' ? ' (cm-1)' : '/B';
@@ -354,7 +354,7 @@
     }
   };
 
-  // ---------------------------------------------------------------- AOM panel (trans-MA4L2, L on z)
+  // AOM panel (trans-MA4L2, L on z)
   function aom() {
     var u = $('aom-u').value === 'cm' ? num('ts-bcm', 800, 1) : 1;
     var e = ['aom-se', 'aom-pe', 'aom-sa', 'aom-pa'].map(function (id) { return num(id, 0) / u; });
@@ -383,7 +383,7 @@
     if (any) $('aom').open = true;
   }
 
-  // ---------------------------------------------------------------- wiring
+  // wiring
   function init() {
     if (!window.Plotly) { status('Plotly did not load (it comes from a CDN, so an internet connection is needed).', 'bad'); return; }
     toControls(readHash());

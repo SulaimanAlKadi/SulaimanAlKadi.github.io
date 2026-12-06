@@ -64,25 +64,4 @@
     }
   };
 
-  // self-test: app.html?selftest=1 loads the example series, corrects the first
-  // dataset with the page's default options and logs timings into #ss-log
-  if (/[?&]selftest=1/.test(location.search)) {
-    var log = document.createElement('pre'); log.id = 'ss-log'; log.hidden = true; document.body.appendChild(log);
-    var procLine = '';
-    var L = function (s) { log.textContent += s + '\n'; if (/^process|^FAILED|^ENGINE/.test(s)) procLine = s.slice(0, 230); document.title = 'ST ' + procLine + ' || ' + s.slice(0, 120); };
-    var keep = setInterval(function () {}, 500);
-    ready.then(async function () {
-      try {
-        var t0 = performance.now();
-        var d = await window.starlingBridge.call('/api/demo', { n: 3 });
-        L('demo ok ' + d.datasets.length + ' datasets ' + (performance.now() - t0).toFixed(0) + ' ms; first=' + JSON.stringify(d.datasets[0]).slice(0, 300));
-        var o = (typeof opts === 'function') ? opts() : {};
-        var t1 = performance.now();
-        var r = await window.starlingBridge.call('/api/process', { id: d.datasets[0].id, options: o });
-        L('process ' + (r.error ? 'ERROR ' + r.error + ' ' + (r.trace || '') : 'ok') + ' ' + (performance.now() - t1).toFixed(0) + ' ms; keys=' + Object.keys(r).join(','));
-        if (!r.error) L('summary=' + JSON.stringify(r).slice(0, 600));
-      } catch (e) { L('FAILED ' + (e && e.message || e)); }
-      L('DONE'); clearInterval(keep);
-    }, function (e) { L('ENGINE FAILED ' + (e && e.message || e)); L('DONE'); clearInterval(keep); });
-  }
 })();

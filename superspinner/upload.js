@@ -14,7 +14,7 @@
   var spec = null, last = null, rawFiles = null;
   function status(t, cls) { statusEl.textContent = t; statusEl.className = 'ss-status' + (cls ? ' ' + cls : ''); }
 
-  // ------------------------------------------------------------------ readers
+  // readers
   function parseKeyValues(text, bes3t) {
     var p = {};
     text.split(/\r?\n/).forEach(function (line) {
@@ -131,7 +131,7 @@
     m.nuc_names.forEach(function (n) { if (n === 'none') return; var o = document.createElement('option'); o.value = n; o.textContent = n; nucSel.appendChild(o); });
   }
 
-  // ------------------------------------------------------------------ analyse
+  // analyse
   async function analyse() {
     if (!spec) return;
     var nu = parseFloat(nuIn.value);
@@ -182,13 +182,4 @@
   window.addEventListener('resize', render);
   copyBtn.addEventListener('click', function () { navigator.clipboard && navigator.clipboard.writeText(esText.textContent).then(function () { copyBtn.textContent = 'Copied'; setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500); }); });
 
-  // self-test: demo.html?up=auto fetches a two-column test file given by &file= and analyses it
-  var qs = new URLSearchParams(location.search);
-  if (qs.get('up') === 'auto' && qs.get('file')) {
-    fetch(qs.get('file')).then(function (r) { return r.text(); }).then(async function (text) {
-      var f = new File([text], 'self_test.txt', { type: 'text/plain' });
-      await ingest([f]); await analyse();
-      var pr = last && last.pr; document.title = 'UP ' + (pr ? pr.nucName + ' ' + pr.g.map(function (v) { return v.toFixed(4); }).join('/') + ' A ' + pr.A.map(function (v) { return v.toFixed(0); }).join('/') + ' grade ' + pr.quality.grade + ' ' + pr.ms.toFixed(0) + 'ms' : 'FAILED ' + statusEl.textContent);
-    }).catch(function (e) { document.title = 'UP FAILED ' + e.message; });
-  }
 })();

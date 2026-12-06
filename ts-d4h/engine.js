@@ -1,4 +1,4 @@
-/* D4h d^n ligand-field engine for the Tanabe-Sugano page. Conventions: TS_D4h/PLAN.md.
+/* D4h d^n ligand-field engine for the Tanabe-Sugano page.
    Energies in units of B (B = 1, C = CB, F0 = 0). Validated against TS_D4h/ref/d4h_ref.py by ts-d4h/test.html.
 
    Orbital basis (D4h orbitals, so the one-electron operator is diagonal for every Dq, Ds, Dt):
@@ -18,7 +18,7 @@
   var R2 = Math.SQRT1_2;
   var T = [[0, 1, 0, 0, 0], [0, 0, 0, 1, 0], [R2, 0, 0, 0, -R2], [0, 0, 1, 0, 0], [R2, 0, 0, 0, R2]];
 
-  // ---------------------------------------------------------------- angular algebra
+  // angular algebra
   var FACT = [1];
   for (var f = 1; f <= 30; f++) FACT[f] = FACT[f - 1] * f;
 
@@ -69,7 +69,7 @@
 
   var G2 = orbitalIntegrals(2), G4 = orbitalIntegrals(4);
 
-  // ---------------------------------------------------------------- dense linear algebra (row-major)
+  // dense linear algebra (row-major)
   function jacobiEig(Ain, n) {
     var A = Float64Array.from(Ain), V = new Float64Array(n * n), i, p, q, r;
     for (i = 0; i < n; i++) V[i * n + i] = 1;
@@ -129,7 +129,7 @@
     return out;
   }
 
-  // ---------------------------------------------------------------- determinants (10-bit masks; bit 2o = o alpha)
+  // determinants (10-bit masks; bit 2o = o alpha)
   function popcount(x) { var c = 0; while (x) { x &= x - 1; c++; } return c; }
   function sgn(mask, p) { return popcount(mask & ((1 << p) - 1)) & 1 ? -1 : 1; }
   function msTwice(mask) { var s = 0; for (var p = 0; p < 10; p++) if (mask & (1 << p)) s += p & 1 ? -1 : 1; return s; }
@@ -225,7 +225,7 @@
 
   var IRREP = { '0,1': 'A1g', '0,-1': 'A2g', '2,1': 'B1g', '2,-1': 'B2g', '1,0': 'Eg', '3,0': 'Eg' };
 
-  // ---------------------------------------------------------------- rotations (Oh parent labels)
+  // rotations (Oh parent labels)
   // Each orbital as a traceless quadratic form f(r) = r^T Q r (complex); (R f)(r) = f(R^T r) gives Q -> R Q R^T,
   // and on traceless forms the sphere inner product is proportional to tr(Q_a^* Q_b).
   var QF = (function () {
@@ -334,7 +334,7 @@
   var OH_OF = { A1g: { '6': 'A1g', '0': 'Eg' }, B1g: { '-6': 'A2g', '0': 'Eg' }, A2g: { '2': 'T1g' }, B2g: { '-2': 'T2g' },
                 Eg: { '2': 'T1g', '-2': 'T2g' } };
 
-  // ---------------------------------------------------------------- the d^n shell
+  // the d^n shell
   function Shell(n) {
     if (!(n >= 1 && n <= 9)) throw new Error('n must be 1-9');
     var dets = detsFor(n, n % 2), N = dets.length, idx = indexOf(dets);
