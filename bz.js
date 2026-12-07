@@ -1,7 +1,5 @@
-/* Opening cover for the home page: a live Belousov–Zhabotinsky simulation (Barkley excitable medium,
-   WebGL2) behind the name and one sentence. It gives way to the page after about ten seconds, on Enter,
-   on scroll or a key, or on a click on Home; the other top-bar links go straight to their pages.
-   Shown once per browser session; add ?intro to the URL to see it again. */
+/* Belousov–Zhabotinsky simulation (Barkley excitable medium, WebGL2) on its own page.
+   Move the cursor or click to disturb the reaction. */
 (() => {
 "use strict";
 const root = document.documentElement;
@@ -10,7 +8,7 @@ if (!cover || !root.classList.contains("cover-on")) { if (cover) cover.remove();
 const canvas = cover.querySelector("canvas");
 
 // tunables
-const SHOW_MS     = 10000;  // how long the cover stays before giving way to the page
+const SHOW_MS     = Infinity;  // stays until the visitor leaves the page
 const FADE_MS     = 900;    // cross-fade into the page
 const SIM_SCALE   = 0.26;   // simulation cells per CSS pixel
 const SIM_MAX_W   = 800;
@@ -29,7 +27,6 @@ const LENS_SIGMA = 170, LENS_PULL = 0.14;
 
 const gl = canvas.getContext("webgl2", {antialias:false, alpha:false, powerPreference:"low-power"});
 if (!gl || !gl.getExtension("EXT_color_buffer_float")) { bail(); return; }
-try { sessionStorage.setItem("cover-seen", "1"); } catch (e) {}
 
 const VS = `#version 300 es
 in vec2 a; out vec2 uv; void main(){ uv = a*.5+.5; gl_Position = vec4(a,0.,1.); }`;
@@ -234,13 +231,6 @@ function teardown(){
   cover.remove(); root.classList.remove("cover-on");
 }
 function bail(){ cover.remove(); root.classList.remove("cover-on"); }
-on(cover.querySelector(".cover-enter"), "click", leave);
-on(window, "wheel", leave, {passive:true});
-on(window, "keydown", e => { if (["Escape","Enter"," ","ArrowDown","PageDown","End"].includes(e.key) && !e.target.closest?.(".topbar a")) { e.preventDefault(); leave(); } });
-for (const a of document.querySelectorAll(".topbar a")) {
-  const home = /(^|\/)index\.html$|\/$/.test(new URL(a.href, location.href).pathname);
-  if (home) on(a, "click", e => { e.preventDefault(); leave(); });
-}
 on(window, "resize", onResize);
 
 // loop

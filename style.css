@@ -228,7 +228,7 @@ details.adv pre { font-family: var(--mono); font-size: .8rem; background: #fff; 
 @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } .plot canvas { height: 320px; } }
 
 
-/* opening cover (home page, once per session) */
+/* Belousov–Zhabotinsky simulation page */
 #cover { display: none; position: fixed; left: 0; right: 0; top: 50px; bottom: 0; z-index: 9;
   background: #e5703c; opacity: 1; transition: opacity .9s ease; }
 html.cover-on { overflow: hidden; }

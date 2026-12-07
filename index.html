@@ -12,15 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
-<script>
-/* Decide before the first paint whether the opening cover runs: once per session, never with reduced motion. */
-(function(){ try {
-  var force = /[?&]intro(=|&|$)/.test(location.search);
-  if (!force && (sessionStorage.getItem("cover-seen") || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-  document.documentElement.classList.add("cover-on");
-} catch (e) {} })();
-</script>
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -30,20 +22,11 @@
     <nav aria-label="Site">
       <a href="index.html" aria-current="page">Home</a>
       <a href="research.html">Research</a>
-      <a href="tools.html">Tools</a>
+      <a href="projects.html">Projects</a>
       <a href="cv.html">CV</a>
     </nav>
   </div>
 </header>
-
-<div id="cover" role="region" aria-label="Opening animation">
-  <canvas aria-hidden="true"></canvas>
-  <div class="cover-text">
-    <p class="cover-title">Sulaiman AlKadi</p>
-    <p><b>Far-from-equilibrium electron transfer.</b> In the Belousov–Zhabotinsky reaction, electron transfer enables cycling between orange-red [Fe(phen)<sub>3</sub>]<sup>2+</sup> (ferroin) and blue [Fe(phen)<sub>3</sub>]<sup>3+</sup> (ferriin) via autocatalysis coupled to delayed negative feedback, which causes this reaction network to function as a nonlinear chemical oscillator, driven by the free energy of malonic acid oxidation with bromate. <span class="fine">Move your cursor or click to disturb the reaction.</span><span class="coarse">Tap to start a wave.</span></p>
-  </div>
-  <div class="cover-foot"><button class="cover-enter" type="button">Enter<span class="bar"><i></i></span></button></div>
-</div>
 
 <section class="home-band">
   <div class="wrap">
@@ -109,7 +92,6 @@
 </main>
 
 <footer><div class="wrap"><span>© 2026 Sulaiman AlKadi</span><span>Pasadena, California</span></div></footer>
-<script src="cover.js?v=4"></script>
 <script src="email.js?v=1"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
