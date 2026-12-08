@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
@@ -108,10 +108,10 @@
   <!-- 3. how -->
   <section class="step">
     <h2><span class="n">3</span> How it works</h2>
-    <p class="lede">A one-dimensional ResNet followed by a small Transformer reads the spectrum and predicts the spin-Hamiltonian parameters, each with an uncertainty. It was trained on over 60,000 EasySpin simulations of S&nbsp;=&nbsp;&frac12; centers; on 3,000 held-out spectra the median error in g is 0.003, and the central nucleus is identified three times out of four. Its output is meant as a starting point for an EasySpin refinement.</p>
+    <p class="lede">A one-dimensional ResNet followed by a small Transformer reads the spectrum, and a set of multi-task heads returns the g and hyperfine tensors with calibrated uncertainties, the identity of the central nucleus, the species family, the linewidths and strains, and the presence and spin fraction of common secondary species. The g turning points and the outer hyperfine lines are localized by keypoint heatmaps decoded with a soft-argmax, which gives sub-pixel field positions where direct regression plateaus. It was trained on over 60,000 EasySpin simulations of S&nbsp;=&nbsp;&frac12; centers drawn from eight chemically informed prior families; on 3,000 held-out spectra the median error in g is 0.003, and the central nucleus is identified three times out of four. Its output is meant as a starting point for an EasySpin refinement: with the same three-minute fitting budget, starting from SuperSpinner beat a textbook starting guess on eight of eight simulated test spectra.</p>
   </section>
 
-  <section class="step">
+  <section class="step" id="notes">
     <h2>Notes and references</h2>
     <p style="font-size:.9rem">Last updated December 2026.</p>
     <p style="font-size:.9rem"><b>Known issues.</b> S&nbsp;=&nbsp;&frac12; only. Less reliable on very noisy spectra, on mixtures of several species, and on nuclei with many hyperfine lines (Co, Nb, Re).</p>

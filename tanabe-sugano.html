@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 <link rel="stylesheet" href="ts-d4h/ts.css?v=15">
 </head>
 <body>
@@ -188,7 +188,14 @@
     <p class="cap">Each voxel is colored by the lowest (2S+1, &Gamma;) level there; boundaries are the zero isosurfaces of E<sub>&Gamma;</sub> &minus; min over the other blocks. The legend gives each domain&rsquo;s share of the box; its boxes show or hide a domain in the 3D view. Click a voxel or a slice cell to open the fixed-ratio cut through it in section 1 (the dotted line marks its Dq).</p>
   </section>
 
-  <section class="step">
+  <section class="step" id="about">
+    <h2>About</h2>
+    <p class="lede">Tanabe&ndash;Sugano diagrams are standard tools for analyzing and interpreting the ligand-field spectra of transition-metal complexes. These diagrams are two-dimensional plots of the energy of each state against Dq/B (or &Delta;/B), which serves as a proxy for ligand-field strength. Notably, Tanabe and Sugano&rsquo;s original treatment, as well as the conventional textbook diagrams, are built for cubic (octahedral) fields, which few real complexes have exactly. Most often, complexes are distorted away from ideal octahedra in a number of ways. One such distortion occurs in tetragonal fields, where the axial and equatorial ligands differ. In these fields, the energy expressions depend not only on Dq but also on two other parameters, Ds and Dt. These radial parameters encode the difference between the axial and equatorial ligand fields. When these additional parameters are included, the diagrams become much more complex, as one now needs (at least) a three-dimensional plot to capture the equivalent Tanabe&ndash;Sugano expressions. The motivation for this program started when I was thinking of ways to accurately describe the electronic spectra and excited states of tetracyanonickelate(II) and realized that a square-planar analogue of a Tanabe&ndash;Sugano diagram would be awfully convenient.</p>
+    <p class="lede">This program is an interactive version of the common Tanabe&ndash;Sugano plots for d<sup>1</sup>&ndash;d<sup>9</sup> ions in D<sub>4h</sub> ligand fields. For each set of parameters, the many-electron Hamiltonian is diagonalized in a determinant basis, with electron repulsion described by the Racah parameters B and C, and every state is labeled by its spin and symmetry. The app has three sections. The first plots energy levels along a one-dimensional cut, either a Tanabe&ndash;Sugano ray at fixed Ds/Dq and Dt/Dq or a correlation diagram from O<sub>h</sub> to D<sub>4h</sub> at fixed Dq, and an angular overlap panel converts e<sub>&sigma;</sub> and e<sub>&pi;</sub> for <i>trans</i>-MA<sub>4</sub>L<sub>2</sub> complexes into Dq, Ds, and Dt. The second plots energy surfaces over a plane in (Dq, Ds, Dt) and locates conical intersections. The third maps the ground state over a three-dimensional grid of (Dq, Ds, Dt), with boundary isosurfaces and slice heatmaps, and clicking any point opens the cut through it.</p>
+    <p class="lede">The calculations reproduce the free-ion term energies, the tetragonal d<sup>3</sup> and d<sup>9</sup> expressions in the literature, and the published Tanabe&ndash;Sugano spin crossovers for d<sup>4</sup>&ndash;d<sup>7</sup>. Spin&ndash;orbit coupling is not included.</p>
+  </section>
+
+  <section class="step" id="notes">
     <h2>Notes and references</h2>
     <p style="font-size:.9rem">Last updated December 2026.</p>
     <p style="font-size:.9rem"><b>Known issues.</b> No spin&ndash;orbit coupling. d<sup>1</sup>&ndash;d<sup>9</sup> in D<sub>4h</sub> only.</p>
