@@ -8,8 +8,6 @@ if (!cover || !root.classList.contains("cover-on")) { if (cover) cover.remove();
 const canvas = cover.querySelector("canvas");
 
 // tunables
-const SHOW_MS     = Infinity;  // stays until the visitor leaves the page
-const FADE_MS     = 900;    // cross-fade into the page
 const SIM_SCALE   = 0.26;   // simulation cells per CSS pixel
 const SIM_MAX_W   = 800;
 const STEPS_PER_S = 100;    // integration steps per second of wall time
@@ -108,7 +106,7 @@ void main(){
   float rim = smoothstep(0.15, 0.85, u) * (1.0 - smoothstep(0.15, 0.45, v));
   col = mix(col, blueL, rim*0.8);
   col = mix(col, vec3(1.0), 0.06*lens);
-  vec3 paper = vec3(0.984, 0.949, 0.918);            // the home band colour, so the fade into the page is seamless
+  vec3 paper = vec3(0.984, 0.949, 0.918);            // the page band colour, behind the text
   col = mix(col, mix(col, paper, 0.86), textMask(q));
   col += (hash(gl_FragCoord.xy + time) - 0.5) * 0.012;
   o = vec4(col, 1.0);
@@ -216,20 +214,7 @@ on(cover, "pointerleave", () => { mouse.on = 0; });
 on(cover, "pointerdown", e => { if (e.target.closest(".cover-enter")) return; const [x,y]=local(e); mouse.down=true; mouse.moved=false; mouse.x=x; mouse.y=y; });
 on(window, "pointerup", e => { if (mouse.down && !mouse.moved) { const [x,y]=local(e); pulseAt = toSim(x,y); } mouse.down=false; });
 
-// leaving
-let raf = 0, leaving = false, shown = 0;
-const bar = cover.querySelector(".cover-enter .bar i");
-function leave(){
-  if (leaving) return; leaving = true;
-  cover.classList.add("leaving");
-  setTimeout(teardown, FADE_MS);
-}
-function teardown(){
-  cancelAnimationFrame(raf);
-  for (const off of offs) off();
-  const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
-  cover.remove(); root.classList.remove("cover-on");
-}
+let raf = 0;
 function bail(){ cover.remove(); root.classList.remove("cover-on"); }
 on(window, "resize", onResize);
 
@@ -238,10 +223,6 @@ rebuild();
 let last = performance.now(), stepDebt = 0;
 function frame(now){
   const dtms = Math.min(now - last, 100); last = now;
-  // the countdown runs only while the page is visible and nobody is dragging through the dish
-  if (!document.hidden && !mouse.down && !leaving) shown += dtms;
-  if (bar) bar.style.transform = `scaleX(${Math.min(1, shown/SHOW_MS)})`;
-  if (shown >= SHOW_MS) leave();
   mouse.amt += ((mouse.on?1:0) - mouse.amt) * Math.min(1, dtms/250);
   gl.useProgram(pSim); gl.viewport(0,0,simW,simH);
   const c = toSim(mouse.x, mouse.y);
