@@ -1,9 +1,4 @@
-/* Starling in the browser.
-   Loads Pyodide (CPython compiled to WebAssembly) plus NumPy and SciPy from the
-   Pyodide CDN, installs the starling package from the embedded source archive
-   and exposes the same JSON endpoints the local Python server provides, so the
-   interface in app.js runs unchanged. Shared by worker.js (normal case) and by
-   the main-thread fallback in bridge.js (when workers are unavailable). */
+// Starling engine: Pyodide + the embedded package
 (function (root) {
   'use strict';
   var PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';

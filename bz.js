@@ -1,5 +1,4 @@
-/* Belousov–Zhabotinsky simulation (Barkley excitable medium, WebGL2) on its own page.
-   Move the cursor or click to disturb the reaction. */
+// BZ simulation (Barkley model, WebGL2)
 (() => {
 "use strict";
 const root = document.documentElement;
@@ -185,7 +184,7 @@ function onResize(){
   else { sizeCanvas(); measureRects(); }          // a height change (a phone's address bar) only stretches it
 }
 
-// the text sits on a soft halo of the page colour
+// halo behind the text
 const rects = new Float32Array(64);
 function measureRects(){
   rects.fill(0);

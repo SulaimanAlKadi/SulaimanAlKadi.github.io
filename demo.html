@@ -34,7 +34,7 @@
 
   <!-- 1. demo -->
   <section class="step" id="ss-demo">
-    <h2><span class="n">1</span> See it work</h2>
+    <h2>See it work</h2>
     <p class="lede">When training a neural network, one splits the dataset into a training set and a test set; because the model never sees the test set during training, the test set is what is used to assess its accuracy. Crucially, because this model is trained (mostly) on ideal synthetic spectra generated with EasySpin, it would not, on its own, learn to handle the problems that come with real measurements. The solution is to degrade the synthetic data deliberately. Here, this is done by choosing a random sweep window and point density and by adding noise (down to a signal-to-noise ratio of 2), drift, linear and nonlinear baselines, spikes, and broad background features. All of these are added on top of each simulated spectrum, which makes the training more robust. Mess around with the model yourself below!</p>
     <div class="loadrow">
       <button data-goatcounter-click="superspinner-start" class="btn primary ss-start" type="button">Start (downloads about 16 MB)</button>
@@ -45,7 +45,7 @@
       <label><input type="checkbox" class="ss-hint" disabled> Tell it which metal</label>
       <label><input type="checkbox" class="ss-fit" checked disabled> Overlay the reconstruction</label>
     </div>
-    <p class="ss-status">Not started. The network and a bank of spectra download when you press start; the runtime comes from a CDN, so an internet connection is needed.</p>
+    <p class="ss-status">Not started. Press start to download the model (about 16 MB).</p>
     <div class="grid2">
       <div>
         <div class="plot"><canvas class="ss-canvas"></canvas></div>
@@ -63,7 +63,7 @@
 
   <!-- 2. upload -->
   <section class="step" id="ss-upload">
-    <h2><span class="n">2</span> Upload your own spectra</h2>
+    <h2>Upload your own spectra</h2>
     <p class="lede">Drop a continuous-wave spectrum from your spectrometer. Bruker BES3T (<code>.DSC</code> + <code>.DTA</code>), Bruker ESP/WinEPR (<code>.par</code> + <code>.spc</code>), or two-column text with field and intensity. The microwave frequency and modulation amplitude are read from the file when it carries them.</p>
     <div class="dropzone" id="up-drop">
       <b>Drop files here</b>
@@ -107,13 +107,12 @@
 
   <!-- 3. how -->
   <section class="step">
-    <h2><span class="n">3</span> How it works</h2>
+    <h2>How it works</h2>
     <p class="lede">A one-dimensional ResNet followed by a small Transformer reads the spectrum, and a set of multi-task heads returns the g and hyperfine tensors with calibrated uncertainties, the identity of the central nucleus, the species family, the linewidths and strains, and the presence and spin fraction of common secondary species. The g turning points and the outer hyperfine lines are localized by keypoint heatmaps decoded with a soft-argmax, which gives sub-pixel field positions where direct regression plateaus. It was trained on over 60,000 EasySpin simulations of S&nbsp;=&nbsp;&frac12; centers drawn from eight chemically informed prior families; on 3,000 held-out spectra the median error in g is 0.003, and the central nucleus is identified three times out of four. Its output is meant as a starting point for an EasySpin refinement: with the same three-minute fitting budget, starting from SuperSpinner beat a textbook starting guess on eight of eight simulated test spectra.</p>
   </section>
 
   <section class="step" id="notes">
-    <h2>Notes and references</h2>
-    <p style="font-size:.9rem">Last updated December 2026.</p>
+    <h2>Limitations and references</h2>
     <p style="font-size:.9rem"><b>Known issues.</b> S&nbsp;=&nbsp;&frac12; only. Less reliable on very noisy spectra, on mixtures of several species, and on nuclei with many hyperfine lines (Co, Nb, Re).</p>
     <p style="font-size:.9rem"><b>References.</b> Training spectra and the refinement it seeds: S. Stoll and A. Schweiger, <i>J. Magn. Reson.</i> 178, 42&ndash;55 (2006). The network runs in the browser with onnxruntime-web.</p>
   </section>
@@ -121,8 +120,8 @@
 
 <footer><div class="wrap"><span>© 2026 Sulaiman AlKadi</span><span></span></div></footer>
 
-<script src="superspinner/demo.js?v=7"></script>
-<script src="superspinner/upload.js?v=7"></script>
+<script src="superspinner/demo.js?v=8"></script>
+<script src="superspinner/upload.js?v=8"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

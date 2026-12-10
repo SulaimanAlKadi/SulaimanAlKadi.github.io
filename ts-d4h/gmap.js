@@ -1,7 +1,4 @@
-/* D4h Tanabe-Sugano page, section 3: the ground state on a voxel grid over (Dq, Ds, Dt)/B. Domains are coloured
-   by the lowest (2S+1, Gamma) level, boundaries are zero isosurfaces of E_Gamma - min over the other blocks, and
-   a slice heatmap shows one plane; clicking a voxel or cell opens the fixed-ratio cut through it in section 1
-   (window.TSCut from app.js). d^n and C/B come from section 1. */
+// section 3: ground-state map
 (function () {
   'use strict';
   var TS = window.TSD4h, F = window.TSFmt;
@@ -46,7 +43,7 @@
     return { cmd: 'ground', id: ++reqId, n: s.n, CB: s.CB, q: [s.q[0], s.q[1], s.g], s: [s.s[0], s.s[1], s.g], t: [s.t[0], s.t[1], s.g] };
   }
   function makeWorker() {
-    var w = new Worker('ts-d4h/worker.js?v=4');
+    var w = new Worker('ts-d4h/worker.js?v=5');
     w.onmessage = function (ev) {
       var m = ev.data;
       if (m.id !== reqId) return;

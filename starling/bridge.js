@@ -1,6 +1,4 @@
-/* Connects app.js to the in-browser Python engine instead of a local server.
-   Uses a web worker when the page is served over HTTP; falls back to running
-   the engine on the main thread when opened straight from disk. */
+// starts the Starling engine in a worker (main thread if workers are unavailable)
 (function () {
   'use strict';
   var banner = document.createElement('div');
@@ -20,12 +18,12 @@
   var mode = null, worker = null, engine = null, pending = {}, nextId = 1;
 
   function progress(msg) {
-    if (msg === 'Ready') setBanner('Analysis engine ready. Everything runs in this tab; nothing is uploaded.', 'ready');
+    if (msg === 'Ready') setBanner('Analysis engine ready.', 'ready');
     else setBanner(msg + '…');
   }
 
   function startWorker() {
-    worker = new Worker('worker.js?v=2');
+    worker = new Worker('worker.js?v=3');
     worker.onmessage = function (ev) {
       var m = ev.data;
       if (m.type === 'progress') progress(m.msg);

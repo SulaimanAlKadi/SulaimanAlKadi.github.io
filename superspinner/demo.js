@@ -1,9 +1,4 @@
-/* SuperSpinner in the browser.
-   Shared engine (window.SuperSpinner): loads the ONNX network with onnxruntime-web, preprocesses a
-   spectrum onto the canonical grid, runs the network with optional test-time augmentation, decodes
-   the output heads (keypoint heatmaps for g and the outer hyperfine lines, direct regression heads as
-   fallback), simulates a first-order powder reconstruction, and draws the plot.
-   The held-out-spectrum demo (the #ss-demo block) and the upload panel (upload.js) both use it. */
+// SuperSpinner: shared engine and the held-out demo
 (function () {
   'use strict';
   var N = 8192, B0 = 50.0, DB = 500.0 / 8191, NU_REF = 9.5, HM = 8, P_HM = 1024;
@@ -71,7 +66,7 @@
     return loadPromise;
   }
 
-  // preprocessing (mirrors grid.resample_to_grid + infer.preprocess)
+  // preprocessing
   // spec = {B_mT: Float64Array ascending or descending, y, nu_GHz}; offset shifts the field axis (TTA)
   function preprocess(spec, offset) {
     offset = offset || 0;
@@ -117,7 +112,7 @@
     return { x: new ort.Tensor('float32', xx, [1, 3, N]), s: new ort.Tensor('float32', s, [1, 15]) };
   }
 
-  // decoding (mirrors infer.Predictor.predict)
+  // decoding
   function destd(name, v) { var nm = meta.norm[name]; var o = []; for (var i = 0; i < v.length; i++) o[i] = v[i] * nm.std[i] + nm.mean[i]; return o; }
   function itG(t) { return t * 0.3 + 2; }
   function itA(t) { return 5 * Math.pow(10, t) - 5; }
@@ -182,7 +177,7 @@
              lwG: lwG, lwL: lwL, lwGs: lwGhi - lwG, lwLs: lwLhi - lwL, HS: HS, gS: gS, AS: AS, snr: snr, imp: imp, hinted: !!hintNuc };
   }
 
-  // run the network, optionally with field-shift test-time augmentation (infer.py default: 8 shifts of ±0.05 mT)
+  // run the network (optional field-shift averaging)
   async function predict(spec, opt) {
     opt = opt || {};
     var tta = opt.tta || 1, shifts = [0];
@@ -210,7 +205,7 @@
     return { pre: pre0, pr: pr };
   }
 
-  // mirrors infer.quality_assessment
+  // quality grade
   function quality(pr, pre, nu) {
     var notes = [], score = 0, snr = pr.snr, i;
     if (snr < 5) { notes.push('very low SNR (~' + snr.toFixed(0) + '): average more scans; g and A uncertainties are large'); score += 2; }
@@ -224,7 +219,7 @@
     return { grade: score === 0 ? 'A' : (score <= 2 ? 'B' : (score <= 4 ? 'C' : 'D')), score: score, notes: notes };
   }
 
-  // mirrors infer.to_easyspin
+  // EasySpin starting point
   function toEasySpin(pr, nucOverride) {
     var nuc = nucOverride || pr.nucName, r5 = function (v) { return (+v).toFixed(5); }, r2 = function (v) { return (+v).toFixed(2); }, r1 = function (v) { return (+v).toFixed(1); };
     var L = [];
@@ -395,7 +390,7 @@
     FAM: FAM, constants: { N: N, B0: B0, DB: DB, NU_REF: NU_REF, GFAC: GFAC }
   };
 
-  // ================================================================== held-out spectrum demo (#ss-demo)
+  // held-out spectrum demo
   var root = document.getElementById('ss-demo');
   if (!root) return;
   var $ = function (sel) { return root.querySelector(sel); };
@@ -413,7 +408,7 @@
       await runOnce();
       btnStart.hidden = true; btnNew.hidden = false; btnAuto.hidden = false;
       chkHint.disabled = false; chkFit.disabled = false;
-      setStatus('Ready. Each click draws a new held-out EasySpin spectrum, degrades it, and fits it.');
+      setStatus('Ready.');
     } catch (e) {
       console.error(e);
       setStatus('Could not load the demo: ' + (e && e.message ? e.message : e) + (navigator.onLine === false ? '  (the network runtime comes from a CDN, so this needs an internet connection)' : ''));
@@ -421,7 +416,7 @@
     }
   }
 
-  // measurement simulation (mirrors augment.py step 5)
+  // measurement simulation
   function makeCase() {
     var i = Math.floor(R() * meta.n), row = meta.spectra[i];
     var d = new Float64Array(N), k;

@@ -1,7 +1,4 @@
-/* SuperSpinner: analyse your own spectrum.
-   JavaScript ports of the package's file readers (Bruker BES3T .DSC/.DTA, Bruker ESP/WinEPR
-   .par/.spc, two-column text) feeding the shared engine in demo.js. Files are read in the
-   browser and never leave it. */
+// SuperSpinner: file upload
 (function () {
   'use strict';
   var root = document.getElementById('ss-upload');
@@ -147,7 +144,7 @@
       var fit = SS.reconstruct(res.pr, nu, ma > 0 ? ma : 0.1);
       last = { pre: res.pre, pr: res.pr, fit: fit, nu: nu };
       render();
-      status('Done: ' + res.pr.passes + ' forward pass' + (res.pr.passes > 1 ? 'es' : '') + ' in ' + res.pr.ms.toFixed(0) + ' ms. Nothing left your browser.', 'ok');
+      status('Done: ' + res.pr.passes + ' forward pass' + (res.pr.passes > 1 ? 'es' : '') + ' in ' + res.pr.ms.toFixed(0) + ' ms.', 'ok');
     } catch (e) {
       console.error(e); status('Analysis failed: ' + (e && e.message || e), 'bad');
     } finally { runBtn.disabled = false; }

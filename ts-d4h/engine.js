@@ -1,11 +1,5 @@
-/* D4h d^n ligand-field engine for the Tanabe-Sugano page.
-   Energies in units of B (B = 1, C = CB, F0 = 0). Validated against TS_D4h/ref/d4h_ref.py by ts-d4h/test.html.
-
-   Orbital basis (D4h orbitals, so the one-electron operator is diagonal for every Dq, Ds, Dt):
-     eg+ = |1>, eg- = |-1>, b2g = (|2> - |-2>)/sqrt2, a1g = |0> (z2), b1g = (|2> + |-2>)/sqrt2 (x2-y2).
-   Determinants of the lowest-|M_S| block are split by M_L mod 4 (0: A1g/A2g, 2: B1g/B2g, 1 and 3: the two Eg
-   rows), then by the C2'(x) eigenvalue (+1: A1g, B1g; -1: A2g, B2g), then by S. Every block has a single
-   (S, irrep), so levels are labelled by construction, never by clustering eigenvalues. */
+// D4h d^n ligand-field engine, energies in units of B
+// basis eg+, eg-, b2g, a1g, b1g; blocks by M_L mod 4, then C2'(x), then S
 (function (root) {
   'use strict';
 
@@ -226,8 +220,6 @@
   var IRREP = { '0,1': 'A1g', '0,-1': 'A2g', '2,1': 'B1g', '2,-1': 'B2g', '1,0': 'Eg', '3,0': 'Eg' };
 
   // rotations (Oh parent labels)
-  // Each orbital as a traceless quadratic form f(r) = r^T Q r (complex); (R f)(r) = f(R^T r) gives Q -> R Q R^T,
-  // and on traceless forms the sphere inner product is proportional to tr(Q_a^* Q_b).
   var QF = (function () {
     function z() { return [[[0, 0], [0, 0], [0, 0]], [[0, 0], [0, 0], [0, 0]], [[0, 0], [0, 0], [0, 0]]]; }
     function sym(Q, a, b, re, im) { Q[a][b] = [re, im]; Q[b][a] = [re, im]; return Q; }
@@ -301,9 +293,7 @@
     return [re, im];
   }
 
-  // Oh class sum over the six C4 rotations in the determinant basis: eigenvalue 6 chi(C4) / dim on each Oh
-  // irrep, i.e. A1g 6, A2g -6, Eg 0, T1g 2, T2g -2. It is real here (complex conjugation in this basis is
-  // C2(y) times the real-orbital conjugation, and a class sum is invariant under C2(y)).
+  // Oh C4 class sum, used to name the Oh irreps
   var C4AXES = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]]];
   function c4ClassSum(n, dets) {
     var N = dets.length, K = new Float64Array(N * N), Ki = new Float64Array(N * N), occ = dets.map(function (m) {
@@ -384,8 +374,7 @@
         parts[0] = members.map(function (jj) { return [[jj, 1]]; });
       }
       Object.keys(parts).forEach(function (c2) {
-        // S^2 and C2' both keep the orbital occupations, so diagonalize S^2 one configuration at a time: every
-        // basis column then has a single strong-field configuration (blk.colCfg).
+        // diagonalize S^2 one configuration at a time
         var byCfg = {}, groups = {};
         parts[c2].forEach(function (v) { var ci = cfgIndex[v[0][0]]; (byCfg[ci] = byCfg[ci] || []).push(v); });
         Object.keys(byCfg).forEach(function (ci) {
@@ -419,11 +408,7 @@
     this.n = n; this.dets = dets; this.N = N; this.cfg = cfg; this.cfgList = cfgList; this.blocks = blocks;
   }
 
-  // Oh eigenstates at (CB, Dq, Ds = Dt = 0), block by block (mod4 = 3 skipped, as in levels). The C4 class sum
-  // commutes with H there, so H + eps K has the same eigenvectors with every Oh degeneracy lifted; its
-  // expectation value names the Oh irrep. Each Oh level of irrep G has exactly one component in every D4h
-  // block G subduces, so the rank among same-label states inside a block is the global Oh rank.
-  // Returns one entry per block: { Y: k x k (column j = state j), names: ['4T1g#1', ...], E: energies }.
+  // Oh eigenstates at Ds = Dt = 0 (parent labels)
   Shell.prototype.ohStates = function (CB, Dq) {
     var self = this;
     return this.blocks.map(function (blk) {
@@ -457,7 +442,6 @@
   };
 
   // levels: one entry per (S, irrep) eigenvalue (the Eg row from M_L = 1 mod 4 only), sorted by energy.
-  // opts.vectors: attach the eigenvector in the determinant basis (Float64Array of length N).
   Shell.prototype.levels = function (p, opts) {
     var out = [], self = this, withVec = opts && opts.vectors;
     this.blocks.forEach(function (blk) {

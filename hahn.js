@@ -1,6 +1,4 @@
-/* Hahn echo on the Bloch sphere (rotating frame). Spins with slightly different frequencies are tipped into
-   the plane by a pi/2 pulse, fan out for a time tau, are flipped by a pi pulse and refocus after another tau.
-   The arrows are computed from the rotations themselves; the blue trace is the net in-plane magnetization. */
+// Hahn echo on the Bloch sphere
 (() => {
   "use strict";
   const canvas = document.getElementById("hahn-echo");

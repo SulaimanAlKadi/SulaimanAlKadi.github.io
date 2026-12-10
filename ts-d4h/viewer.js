@@ -1,5 +1,4 @@
-/* Drag-to-rotate viewer for the Manim renders (tanabe-sugano-rendered.html). Frames: ts-d4h/manim/<preset>/
-   <elevation>_<azimuth>.webp with a manifest.json, written by TS_D4h/manim/ts_surfaces.py (scene Turntable). */
+// drag-to-rotate viewer for the Manim renders
 (function () {
   'use strict';
   function $(id) { return document.getElementById(id); }

@@ -1,5 +1,4 @@
-/* Starling: browser front end. The analysis itself is the Python package
- * (starling_src.js), called through the same JSON API as the command line. */
+// Starling front end
 "use strict";
 
 const S = { sets: [], active: null, mapKind: "raw", tab: "map", busy: false,
@@ -24,8 +23,6 @@ let OFFLINE = false;
 function goOffline() {
   if (OFFLINE) return;
   OFFLINE = true;
-  // This page is a front end for a Python process. Served from a static host
-  // there is nothing behind it, and saying so beats failing silently.
   const b = document.createElement("div");
   b.className = "note bad";
   b.style.cssText = "margin:1rem 0;font-size:.95rem";
@@ -36,24 +33,12 @@ function goOffline() {
 }
 
 async function api(route, body) {
-  if (window.starlingBridge) {                  // in-browser Python engine
-    const j = await window.starlingBridge.call(route, body || {});
-    if (j && j.error) throw new Error(j.error);
-    return j;
-  }
-  let r;
-  try {
-    r = await fetch(route, { method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body || {}) });
-  } catch (e) {
+  if (!window.starlingBridge) {
     goOffline();
-    throw new Error("the analysis engine is not reachable");
+    throw new Error("the analysis engine did not load");
   }
-  if (r.status === 404 || r.status === 405) { goOffline();
-    throw new Error("the analysis engine is not reachable"); }
-  const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
-  if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+  const j = await window.starlingBridge.call(route, body || {});
+  if (j && j.error) throw new Error(j.error);
   return j;
 }
 
@@ -268,8 +253,7 @@ function sizeCanvas(cv, cssHeight) {
 /* map */
 let MAP = null;
 
-/* Linear within +-lin ps, logarithmic beyond. Returns a monotonic coordinate;
-   only differences of it matter, so the scale is normalised afterwards. */
+// linear within +-lin ps, log beyond
 function symlog(t, lin) {
   const a = Math.abs(t);
   const v = a <= lin ? a / lin : 1 + Math.log10(a / lin);
@@ -280,8 +264,7 @@ function symlogInv(u, lin) {
   const v = a <= 1 ? a * lin : lin * Math.pow(10, a - 1);
   return u < 0 ? -v : v;
 }
-/* Ticks a spectroscopist would draw: 1, 2, 5 per decade outside the linear
-   window, and the window edges inside it. */
+// ticks at 1, 2, 5 per decade
 function delayTicks(t0, t1, lin) {
   const out = [];
   if (t0 < 0) out.push(t0);
@@ -1379,35 +1362,4 @@ function wire() {
   });
 }
 
-async function restore() {
-  try {
-    const { datasets } = await api("/api/state", {});
-    if (!datasets || !datasets.length) return;
-    datasets.forEach(d => S.sets.push({ ...d, sel: true, result: null,
-      state: d.warnings.length ? "warn" : "ok" }));
-    S.active = S.sets[0].id;
-    renderSets();
-    status(`${datasets.length} dataset(s) already loaded on the server.`, "ok");
-  } catch (e) { /* a fresh server has nothing to restore */ }
-}
-
-/* If nothing answers at all, say so once rather than leaving dead buttons. */
-if (!window.starlingBridge) fetch("/health").then(r => { if (!r.ok) goOffline(); }).catch(goOffline);
-
 renderTabs(); wire(); renderSets();
-restore().then(() => {
-  // ?autorun=1 runs the pipeline on load. Used by the screenshot harness, and
-  // handy for a bookmark that re-runs the last session.
-  if (/[?&]all=1/.test(location.search)) {
-    ["coherence", "posterior", "descatter", "sequential", "shared_kinetics"]
-      .forEach(k => { const el = $("#o-" + k); if (el) el.checked = true; });
-  }
-  if (/[?&]autorun=1/.test(location.search) && S.sets.length) run();
-  // ?fit=1 runs the standalone fit instead, for the screenshot harness
-  const m = location.search.match(/[?&]fit=1(?:&irf=(\d+))?/);
-  if (m && S.sets.length) {
-    if (m[1]) $("#f-irf").value = m[1];
-    renderFitSets();
-    doFit();
-  }
-});

@@ -1,6 +1,4 @@
-/* D4h Tanabe-Sugano page, section 2: energy surfaces over a plane in (Dq, Ds, Dt), one Plotly surface per
-   (2S+1, Gamma, k) state, with a toggle panel. d^n and C/B come from section 1 (app.js, which provides
-   window.TSFmt). Sweeps run in their own worker so they never cancel the 1D cut. */
+// section 2: energy surfaces
 (function () {
   'use strict';
   var TS = window.TSD4h, F = window.TSFmt;
@@ -87,7 +85,7 @@
   function progress(f) { var p = $('s3-prog'); p.hidden = f === null; if (f !== null) p.value = f; }
 
   function makeWorker() {
-    var w = new Worker('ts-d4h/worker.js?v=4');
+    var w = new Worker('ts-d4h/worker.js?v=5');
     w.onmessage = function (ev) {
       var m = ev.data;
       if (m.id !== reqId) return;
@@ -199,9 +197,6 @@
   }
 
   // plot
-  // MATLAB surf / Desmos-style rendering: orthographic camera, opaque lit surfaces, each shaded dark -> light
-  // along E within its spin hue (one shared energy scale), thin mesh lines, a clean box. Only the shown surfaces
-  // become traces (the CI markers are the last trace).
   function mix(hex, to, t) {
     var a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16), out = '#';
     [16, 8, 0].forEach(function (sh) {

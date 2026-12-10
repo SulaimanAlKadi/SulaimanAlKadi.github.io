@@ -171,8 +171,8 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
     <h2><span class="n">1</span> Load your data</h2>
     <p class="lede">Drop one file, several, or a whole folder. Comma- or tab-separated
     text from most instruments, Ultrafast Systems <code>.ufs</code>, or <code>.npz</code>.
-    Delays may run down the first column or across the top row; it works out
-    which from the numbers.</p>
+    Delays can be in the first column or the first row; the orientation is
+    detected automatically.</p>
     <div id="drop">
       <b>Drop files or a folder here</b>
       <span>.csv &nbsp;.txt &nbsp;.dat &nbsp;.tsv &nbsp;.asc &nbsp;.ufs &nbsp;.npz</span>
@@ -193,14 +193,14 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
   <!-- 2. options -->
   <section class="step" id="step2" hidden>
     <h2><span class="n">2</span> Choose what to do</h2>
-    <p class="lede">The defaults suit most data. Everything else is
+    <p class="lede">The defaults work for most data; other settings are
     under Advanced options.</p>
 
     <div class="optrow">
       <label><input type="checkbox" id="o-descatter"> Remove scattered pump</label>
       <label><input type="checkbox" id="o-remove_artifact" checked> Remove the coherent artifact</label>
       <label><input type="checkbox" id="o-kinetics" checked> Fit lifetimes</label>
-      <label><input type="checkbox" id="o-auto_kinetics" checked> Decide how many lifetimes</label>
+      <label><input type="checkbox" id="o-auto_kinetics" checked> Choose the number of lifetimes automatically</label>
       <label><input type="checkbox" id="o-coherence"> Map vibrational coherence</label>
       <label><input type="checkbox" id="o-posterior"> Sample the posterior</label>
     </div>
@@ -217,7 +217,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
           <label>order <input type="number" id="o-poly_order" value="3" min="1" max="7" step="1"></label>
           <label><input type="checkbox" id="o-refine" checked> Joint refinement</label>
         </div>
-        <p class="help">Time zero follows a real group delay through the optics; chirp, response and lifetimes are fitted together.</p>
+        <p class="help">Physical group delay models time zero as the group delay through the optics. Joint refinement fits the chirp, response and lifetimes together.</p>
         <div class="optrow">
           <label>artifact window <input type="number" id="o-window_sigma" value="10" min="3" max="20" step="1"> &sigma;</label>
           <label><input type="checkbox" id="o-smooth_artifact" checked> Smooth artifact across the probe</label>
@@ -230,11 +230,11 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
       <summary>Scattered pump</summary>
       <div class="inner">
         <div class="optrow">
-          <label><input type="checkbox" id="o-pump_manual"> I know the pump wavelength</label>
+          <label><input type="checkbox" id="o-pump_manual"> Set the pump wavelength manually</label>
           <label>pump <input type="number" id="o-pump_nm" value="400" step="1"> nm</label>
           <label>line width <input type="number" id="o-pump_fwhm" value="8" step="0.5"> nm</label>
         </div>
-        <p class="help">Subtracts the narrow scattered-pump line instead of masking it. The pump wavelength is read from Ultrafast Systems files.</p>
+        <p class="help">Subtracts the scattered-pump line. For Ultrafast Systems files the pump wavelength is read from the file.</p>
       </div>
     </details>
 
@@ -249,7 +249,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
           <label><input type="checkbox" id="o-infinite" checked> Include a non-decaying component</label>
           <label><input type="checkbox" id="o-sequential"> Also give sequential spectra (EAS)</label>
         </div>
-        <p class="help">Keeps the largest number of components whose lifetimes stay put when one more is added. Lifetimes shorter than the response are flagged, not counted.</p>
+        <p class="help">Uses the largest number of components whose lifetimes are stable when another component is added. Lifetimes shorter than the instrument response are flagged and excluded.</p>
       </div>
     </details>
 
@@ -260,7 +260,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
           <label><input type="checkbox" id="o-shared_chirp"> One chirp for every dataset</label>
           <label><input type="checkbox" id="o-shared_kinetics"> One set of lifetimes for every dataset</label>
         </div>
-        <p class="help">One sitting, one chirp: share it across the files. For a fluence or titration series, share the lifetimes too.</p>
+        <p class="help">Use one chirp for datasets measured in the same session. Share the lifetimes for a fluence or titration series.</p>
       </div>
     </details>
 
@@ -281,7 +281,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
               <option>cyclohexane</option>
             </select></label>
         </div>
-        <p class="help">Fits what still oscillates once the lifetimes are removed. Keep the window inside the evenly sampled delays.</p>
+        <p class="help">Fits damped oscillations in the residuals after the kinetic fit. The window should lie within evenly sampled delays.</p>
       </div>
     </details>
 
@@ -293,7 +293,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
           <label><input type="radio" name="scheme" value="parallel" checked> parallel</label>
           <label><input type="radio" name="scheme" value="sequential"> sequential</label>
         </div>
-        <p class="help">Samples the posterior: asymmetric intervals, correlated rates and a band on each spectrum.</p>
+        <p class="help">Posterior sampling of the fit parameters, giving asymmetric intervals, rate correlations and an uncertainty band on each spectrum.</p>
       </div>
     </details>
 
@@ -321,7 +321,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
   <!-- 3. fit kinetics -->
   <section class="step" id="stepfit" hidden>
     <h2><span class="n">3</span> Fit exponentials</h2>
-    <p class="lede">Fits lifetimes shared across the probe and decides how many the data support. It runs separately, so the slow chirp step is not repeated.</p>
+    <p class="lede">Global exponential fit, with the number of components chosen automatically. It does not repeat the chirp correction.</p>
 
     <div class="optrow" style="margin-bottom:.4rem">
       <label>dataset <select id="f-set"></select></label>
@@ -329,7 +329,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
 
     <div class="optrow">
       <label><input type="radio" name="fitmode" value="auto" checked>
-        Work out how many exponentials</label>
+        Choose the number automatically</label>
       <label><input type="radio" name="fitmode" value="n"> Use exactly
         <input type="number" id="f-n" value="2" min="1" max="6" step="1" aria-label="number of exponentials"></label>
       <label><input type="radio" name="fitmode" value="taus"> Start from
@@ -340,7 +340,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
       <summary>Advanced options</summary>
       <div class="inner">
     <details class="adv">
-      <summary>How many, and what counts as resolvable</summary>
+      <summary>Number of components and resolution limit</summary>
       <div class="inner">
         <div class="optrow">
           <label>try up to <input type="number" id="f-max" value="4" min="1"
@@ -355,24 +355,24 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
           <label><input type="checkbox" id="f-sequential">
             Also give sequential spectra (EAS)</label>
         </div>
-        <p class="help">Adds a species for signal that outlives the window, so the longest lifetime is not stretched to cover it.</p>
+        <p class="help">Adds a constant component for signal that outlasts the delay window.</p>
       </div>
     </details>
 
     <details class="adv">
-      <summary>What to fit it to</summary>
+      <summary>Corrections and fit range</summary>
       <div class="inner">
         <div class="optrow">
           <label>chirp
             <select id="f-chirp">
-              <option value="auto">work out what this map needs</option>
-              <option value="fit">fit and remove one</option>
-              <option value="already">already corrected, leave it</option>
+              <option value="auto">auto</option>
+              <option value="fit">fit and remove</option>
+              <option value="already">already corrected</option>
             </select></label>
           <label><input type="checkbox" id="f-artifact" checked>
             Remove the coherent artifact</label>
         </div>
-        <p class="help">Each option is tried on a thinned copy and kept if it flattens time zero. Maps that arrive corrected are left alone.</p>
+        <p class="help">Auto tests each correction on a subsampled copy and keeps it if time zero becomes flatter. Already-corrected maps are not modified.</p>
         <div class="optrow">
           <label>delays from <input type="number" id="f-dlo" placeholder="all"
             step="0.1" size="6"> to <input type="number" id="f-dhi" aria-label="delay upper limit"
@@ -381,8 +381,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
             step="1" size="6"> to <input type="number" id="f-whi" aria-label="probe upper limit"
             placeholder="all" step="1" size="6"> nm</label>
         </div>
-        <p class="help">Worth narrowing when part of the probe is dead, or when
-        scattered pump sits in the window.</p>
+        <p class="help">Narrow these to exclude dead probe pixels or scattered pump.</p>
       </div>
     </details>
       </div>
@@ -414,7 +413,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
     <h2>What it does</h2>
     <div class="grid2">
       <div>
-        <p>In ultrafast experiments, white-light probes are chirped by the material they pass through, such as the quartz windows of the sample cuvette. This gives every wavelength its own time zero. Most transient-absorption analysis programs leave chirp correction to the user, who places points along time zero by eye. This takes valuable time away from researchers, and it also leads to meaningful differences in the extracted data, particularly in the kinetics. Starling fits time zero at every wavelength at once, constrained to a physical group delay, and then removes the coherent artifact on the raw grid before any resampling. Resampling first would smear the artifact across delay bins and leave a residue that nothing can remove afterward. The chirp, the instrument response, and the lifetimes are refined together, so the uncertainty in time zero stays inside the error bar on your fastest lifetime instead of vanishing from it. Importantly, poor fits are flagged: across a validation set of 40 simulated experiments, every run whose time-zero error exceeded 25% of the instrument-response width raised a warning, so the user knows to inspect it more closely.</p>
+        <p>In ultrafast experiments, white-light probes are chirped by the material they pass through, such as the quartz windows of the sample cuvette. This gives every wavelength its own time zero. Most transient-absorption analysis programs leave chirp correction to the user, who places points along time zero by eye. This takes valuable time away from researchers, and it also leads to meaningful differences in the extracted data, particularly in the kinetics. Starling fits time zero at every wavelength at once, constrained to a physical group delay, and then removes the coherent artifact on the raw grid before any resampling. Resampling first would smear the artifact across delay bins and leave a residue that nothing can remove afterward. The chirp, the instrument response, and the lifetimes are refined together, so the uncertainty in time zero stays inside the error bar on your fastest lifetime instead of vanishing from it. Importantly, poor fits are flagged: across a validation set of 40 simulated experiments, both runs whose time-zero error exceeded 25% of the instrument-response width raised a warning, so the user knows to inspect it more closely.</p>
       </div>
       <div>
         <h3 class="sec">Validation</h3>
@@ -428,7 +427,6 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
 
   <section class="step" id="about">
     <h2>Notes and references</h2>
-    <p style="font-size:.9rem">Last updated December 2026.</p>
     <p style="font-size:.9rem"><b>Known issues.</b> The artifact model is the standard three-function one: it will not remove a solvent Raman coherence that rings for hundreds of femtoseconds. Data with fewer than three delay points per instrument-response width through time zero cannot be corrected well. The fitted material thicknesses trade off against each other and are not measurements.</p>
     <p style="font-size:.9rem"><b>References.</b> Artifact basis: S. A. Kovalenko, A. L. Dobryakov, J. Ruthmann and N. P. Ernsting, <i>Phys. Rev. A</i> 59, 2369 (1999). Sellmeier coefficients: I. H. Malitson (fused silica, CaF<sub>2</sub>, sapphire), Schott (BK7), M. Daimon and A. Masumura (water). Measured test data, all CC BY 4.0: carotenoids in sunflower chromoplasts (<a href="https://doi.org/10.5281/zenodo.20201294">Zenodo 20201294</a>), WS<sub>2</sub> monolayer (<a href="https://doi.org/10.5281/zenodo.23211020">Zenodo 23211020</a>), quartz cross-phase modulation and Cr/Au and FePc films (<a href="https://doi.org/10.5281/zenodo.19337685">Zenodo 19337685</a>), flavocytochrome c (<a href="https://doi.org/10.5281/zenodo.14030391">Zenodo 14030391</a>).</p>
   </section>
@@ -437,10 +435,10 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
 <footer><div class="wrap"><span>&copy; 2026 Sulaiman AlKadi</span>
 <span></span></div></footer>
 
-<script src="starling_src.js?v=2"></script>
-<script src="engine.js"></script>
-<script src="bridge.js?v=3"></script>
-<script src="app.js?v=5"></script>
+<script src="starling_src.js?v=3"></script>
+<script src="engine.js?v=2"></script>
+<script src="bridge.js?v=4"></script>
+<script src="app.js?v=6"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

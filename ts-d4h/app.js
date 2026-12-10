@@ -1,9 +1,8 @@
-/* D4h Tanabe-Sugano page: controls, sweep requests and the 1D cut plot.
-   Sweeps run in ts-d4h/worker.js (falls back to the main thread). */
+// D4h TS page: controls and the 1D cut
 (function () {
   'use strict';
   var TS = window.TSD4h;
-  var COLORS = ['#a62e40', '#2a78d6', '#1baf7a'];      // highest spin of the d^n first; validated on all pairs
+  var COLORS = ['#a62e40', '#2a78d6', '#1baf7a'];      // highest spin first
   var SPIN = { 1: 'Singlets', 2: 'Doublets', 3: 'Triplets', 4: 'Quartets', 5: 'Quintets', 6: 'Sextets' };
   var INK = '#3a3a3a', GRID = '#e9e9e9', RULE = '#d9d9d9';
   var PARENT_MIN = 0.75;                                 // show an Oh parent only above this weight
@@ -118,7 +117,7 @@
   function status(t, cls) { var e = $('ts-status'); e.textContent = t; e.className = 'ss-status' + (cls ? ' ' + cls : ''); }
 
   function makeWorker() {
-    var w = new Worker('ts-d4h/worker.js?v=4');
+    var w = new Worker('ts-d4h/worker.js?v=5');
     w.onmessage = function (ev) {
       var m = ev.data;
       if (m.id !== reqId) return;                        // superseded

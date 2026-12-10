@@ -1,7 +1,4 @@
-/* Email addresses are kept out of the page source, so address-harvesting bots that read HTML do not
-   find them; this script assembles them in the browser. data-email holds "user|domain", each written
-   backwards. A .email-reveal block shows "Show email" until it is hovered, focused or tapped; any other
-   element with data-email just gets a mailto: link (with data-subject as the subject, if given). */
+// mailto links from data-email ("user|domain", each reversed)
 (() => {
   "use strict";
   const rev = s => s.split("").reverse().join("");
@@ -13,7 +10,7 @@
       const a = el.querySelector(".addr");
       a.textContent = addr;
       a.href = "mailto:" + addr;
-      // touch screens have no hover: the first tap reveals, the next tap on the address opens mail
+      // touch: first tap reveals
       el.addEventListener("click", e => {
         if (!el.classList.contains("open")) { e.preventDefault(); el.classList.add("open"); }
       });

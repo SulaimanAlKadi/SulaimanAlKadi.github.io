@@ -1,27 +1,7 @@
-/* Sweeps for the D4h Tanabe-Sugano page: 1D cuts and 2D grids of labelled levels.
-   Runs as a Web Worker (new Worker('ts-d4h/worker.js')) or as a plain script after engine.js, where it adds
-   TSD4h.sweep and TSD4h.maps for the main thread.
-
-   A sweep maps grid coordinates (a, b) to the field bilinearly, key = c0 + ca a + cb b + cab a b for
-   key in Dq, Ds, Dt (all in units of B), which covers fixed-ratio TS cuts, fixed-Dq planes and
-   (Dq, Dt/Dq) planes. Request:
-     { id, n, CB, map: {Dq: [c0, ca, cb, cab], Ds: [...], Dt: [...]}, a: [lo, hi, count], b: [lo, hi, count] (optional),
-       opts: { parents, cfg, subtractGround, oh, ci } }
-   Point index = ib * na + ia. Surfaces are (S, irrep, rank) inside one symmetry block, so a surface keeps its
-   identity across the whole sweep; same-block surfaces can only touch at conical intersections.
-   Result (typed arrays are transferred from the worker):
-     { n, CB, na, nb, a, b, np, surfaces: [{key, mult, irrep, rank, dim, row}] (sorted by mean energy),
-       E (surface row-major, row * np + point), ground (absolute ground energy), groundRow,
-       parent, parentW, parentNames (Oh parent at the same Dq: index into parentNames, overlap weight),
-       cfg, cfgW, cfgList (dominant configuration [b2g, eg, a1g, b1g] and its weight),
-       with opts.oh also the Oh levels at (Dq, 0, 0) of every point (what an Ds = Dt = 0 cut should draw):
-       ohNames (sorted by mean energy), ohE (name row-major), ohCfg, ohCfgW, ohCfgList ([t2g, eg]),
-       with opts.ci on a 2D grid the conical intersections cis [{lower, upper, mult, irrep, a, b, Dq, Ds, Dt, E,
-       Erel (from the ground state there), gap, flip, onAxis, parents, parentW}] and ciInfo, ms }
-   Worker messages: { id, type: 'progress', done, total }, then { id, type: 'result', ... } or { id, type: 'error' }. */
+// sweeps for the D4h page (1D cuts, 2D grids); worker or main thread
 (function (root) {
   'use strict';
-  if (!root.TSD4h && typeof importScripts === 'function') importScripts('engine.js?v=3');
+  if (!root.TSD4h && typeof importScripts === 'function') importScripts('engine.js?v=4');
   var TS = root.TSD4h, shells = {};
 
   function shell(n) { return shells[n] || (shells[n] = new TS.Shell(n)); }
@@ -53,8 +33,7 @@
     var parentNames = [], parentIdx = {}, ohCache = {}, ohLast = null, ohLastDq = NaN;
     var ohCfgList = [], ohCfgIdx = {}, ohE = null, ohCfg = null, ohCfgW = null, ohNames = null;
 
-    // Oh states at (Dq, 0, 0): per block {Y, idx (parentNames indices)}, and per Oh level its energy and
-    // dominant t2g^a eg^b configuration (taken from the first block that holds a component)
+    // Oh states at (Dq, 0, 0)
     function ohAt(Dq) {
       if (Dq === ohLastDq) return ohLast;
       var key = String(Dq), o = ohCache[key];
@@ -165,12 +144,7 @@
     };
   }
 
-  // conical intersections
-  // Same-block neighbours (k, k+1) only (different blocks cross freely). Candidates are local minima of their
-  // gap on the grid; each is refined by Newton steps on the two degeneracy conditions of the 2 x 2 model in
-  // the pair's eigenvectors, h11 = h22 and h12 = 0 (exact to first order in the step), and accepted when the gap
-  // is below 1e-6 B and state k's eigenvector changes sign around a small loop (geometric phase pi). Pairs
-  // that are degenerate over the whole grid (the d5 4A1g pair) are listed in info.skipped, not searched.
+  // conical intersections between same-block neighbours
   function fieldOf(req, a, b) {
     return { CB: req.CB, Dq: at(req.map.Dq, a, b), Ds: at(req.map.Ds, a, b), Dt: at(req.map.Dt, a, b) };
   }
@@ -278,9 +252,7 @@
     return { list: list, info: info };
   }
 
-  // Crossings of Oh levels along the Oh axis (Ds = Dt = 0) between Dq0 and Dq1 that share a D4h block, i.e.
-  // T1g x T2g (Eg block), A1g x Eg (A1g block), A2g x Eg (B1g block) of the same spin; bisection to 1e-12.
-  // Identically degenerate pairs (the d5 4A1g + 4Eg from 4G) are not crossings and are skipped.
+  // Oh-axis crossings inside one D4h block (bisection)
   function ohCrossings(n, CB, Dq0, Dq1, steps) {
     var sh = shell(n), out = [], N = steps || 400;
     function energies(Dq) {
@@ -336,11 +308,7 @@
     }
   };
 
-  // Ground state on a voxel grid over (Dq, Ds, Dt)/B. Request {cmd: 'ground', id, n, CB, q: [lo, hi, n],
-  // s: [...], t: [...]}. Every block's lowest level (rank 1) is kept per voxel, so the page can draw domain
-  // boundaries as isosurfaces of E_T - min_{U != T} E_U. Voxel index v = (it * ns + is) * nq + iq.
-  // Result: {n, CB, q, s, t (axis arrays), nq, ns, nt, nv, keys ['4B1g#1', ...], low (key row-major, row * nv + v),
-  // ground (Int16 index into keys), ms}.
+  // ground state on a voxel grid
   function groundMap(req, progress) {
     var t0 = Date.now(), sh = shell(req.n), Q = axis(req.q), S = axis(req.s), T = axis(req.t);
     var nq = Q.length, ns = S.length, nt = T.length, nv = nq * ns * nt, blks = [], keys = [];
