@@ -230,9 +230,9 @@ details.adv pre { font-family: var(--mono); font-size: .8rem; background: #fff; 
 html.cover-on { overflow: hidden; }
 html.cover-on #cover { display: block; }
 #cover canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
-.cover-text { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(660px, calc(100% - 3rem));
+.cover-text { position: absolute; left: 50%; top: 2.2rem; transform: translateX(-50%); width: min(660px, calc(100% - 3rem));
   text-align: center; pointer-events: none; }
-.cover-text .cover-title { font-family: var(--sans); font-weight: 700; line-height: 1.2; font-size: clamp(2.2rem, 5vw, 3.1rem); letter-spacing: -.01em; margin: 0 0 1.1rem; color: var(--heading); }
+.cover-text .cover-title { font-family: var(--sans); font-weight: 700; line-height: 1.2; font-size: clamp(1.5rem, 3vw, 1.9rem); letter-spacing: -.01em; margin: 0; display: inline-block; color: var(--heading); }
 .cover-text p { font-size: 1.06rem; line-height: 1.7; color: var(--ink); margin: 0; }
 .cover-text p b { color: var(--heading); }
 .coarse { display: none; }
@@ -241,7 +241,7 @@ html.cover-on #cover { display: block; }
 .cover-enter { pointer-events: auto; font: 700 .95rem var(--sans); color: var(--heading); background: none; border: 0;
   padding: .35rem 1rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
 .cover-enter:hover { color: var(--accent); }
-@media (max-width: 640px) { .cover-text { top: 42%; } .cover-text p { font-size: .98rem; } }
+@media (max-width: 640px) { .cover-text { top: 1.4rem; } .cover-text p { font-size: .98rem; } }
 @media (prefers-reduced-motion: reduce) { #cover { display: none !important; } html.cover-on { overflow: auto; } }
 
 /* email blocks: "Show email" until hovered, focused or tapped */
