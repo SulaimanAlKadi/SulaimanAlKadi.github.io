@@ -556,12 +556,12 @@ function renderComp() {
   const svd = r.stages.svd;
   let h = "";
   if (svd) {
-    h += `<h3 class="sec">From the decomposition</h3>
-      <p>${svd.rank} component${svd.rank === 1 ? "" : "s"} stand above the noise.</p>
+    h += `<h3 class="sec">Singular value decomposition</h3>
+      <p>${svd.rank} component${svd.rank === 1 ? "" : "s"} above the noise.</p>
       ${(svd.notes || []).map(n => `<div class="note">${esc(n)}</div>`).join("")}`;
   }
   if (st) {
-    h += `<h3 class="sec">How many lifetimes the data support</h3>
+    h += `<h3 class="sec">Number of lifetimes</h3>
       <table class="t"><thead><tr><th class="n">components</th>
       <th class="n">residual</th><th class="n">R&sup2;</th>
       <th>lifetimes / ps</th></tr></thead><tbody>` +
@@ -576,16 +576,15 @@ function renderComp() {
           <td class="n" style="text-align:left">${taus || "&mdash;"}</td></tr>`;
       }).join("") + `</tbody></table>
       <div class="note ${st.recommended ? "ok" : "bad"}">${st.recommended
-        ? `<b>${st.recommended}</b> component${st.recommended === 1 ? "" : "s"} is the
-           most these data support without the lifetimes below it moving. A lifetime
-           marked * is shorter than the ${st.floor_fs.toFixed(0)} fs instrument
-           response and is not resolvable, however well it fits.`
-        : `No component count is supportable here: every one needs a lifetime shorter
-           than the ${st.floor_fs.toFixed(0)} fs instrument response. Sample the rise
-           more finely.`}</div>
-      <p class="help" style="margin-top:.6rem">A lifetime that is real stays put when
-      another component is added. One that jumps was describing whatever the model
-      could not yet fit, not the sample.</p>
+        ? `<b>${st.recommended}</b> component${st.recommended === 1 ? "" : "s"}. ` +
+          ((st.notes || []).some(n => n.includes("larger maximum"))
+            ? `This is the largest number tested.`
+            : `Adding another does not change these lifetimes.`) +
+          ` Lifetimes marked * are shorter than the ${st.floor_fs.toFixed(0)} fs
+           instrument response and cannot be resolved.`
+        : `No number of components is supported, because every fit needs a lifetime
+           shorter than the ${st.floor_fs.toFixed(0)} fs instrument response. Sample
+           the rise more finely.`}</div>
       ${(st.notes || []).map(n => `<div class="note">${esc(n)}</div>`).join("")}`;
   }
   host.innerHTML = h || `<p class="muted">Nothing to show.</p>`;
@@ -638,10 +637,7 @@ async function doFit() {
   if (!id) return;
   const btn = $("#b-fit");
   btn.disabled = true;
-  $("#fithint").textContent = "fitting\u2026";
-  $("#fitout").innerHTML = `<p class="muted">Working. Choosing how many
-    components means fitting the map once per count, so this takes a few
-    seconds on a large map.</p>`;
+  $("#fitout").innerHTML = `<p class="muted">Fitting…</p>`;
   try {
     const r = await api("/api/fit", { id, options: fitOpts() });
     S.fit = r;
@@ -664,15 +660,13 @@ function renderFit() {
     return;
   }
   const st = r.stability;
-  const tail = (r.chosen_why || "").replace(/^\d+ components?[:,] ?/, "");
   const verdict = r.chosen
-    ? `<b>${r.chosen}</b> exponential${r.chosen === 1 ? "" : "s"}: `
-      + esc(tail.charAt(0).toLowerCase() + tail.slice(1))
-    : esc(r.chosen_why || "No supportable number of exponentials.");
+    ? `<b>${r.chosen} exponential${r.chosen === 1 ? "" : "s"}.</b> ` + esc(r.chosen_why || "")
+    : esc(r.chosen_why || "No number of exponentials is supported.");
 
   let stab = "";
   if (st) {
-    stab = `<h3 class="sec">How many the data support</h3>
+    stab = `<h3 class="sec">Number of components</h3>
       <table class="t"><thead><tr><th class="n">components</th>
       <th class="n">residual</th><th class="n">R&sup2;</th>
       <th>lifetimes / ps</th></tr></thead><tbody>` +
@@ -686,12 +680,9 @@ function renderFit() {
           <td class="n">${sig(st.r_squared[i], 5)}</td>
           <td class="n" style="text-align:left">${taus || "&mdash;"}</td></tr>`;
       }).join("") + `</tbody></table>
-      <p class="help">A lifetime marked * is shorter than the
-      ${st.floor_fs.toFixed(0)} fs resolvability floor (twice the sigma of
-      the instrument response) and is not something these data can
-      resolve, however well it fits. An order is only taken as enough when
-      adding the next component neither moves its lifetimes nor takes
-      appreciably more off the residual.</p>
+      <p class="help">Lifetimes marked * are shorter than the
+      ${st.floor_fs.toFixed(0)} fs resolution limit (twice the sigma of the
+      instrument response).</p>
       ${(st.notes || []).map(n => `<div class="note">${esc(n)}</div>`).join("")}`;
   }
 
@@ -706,9 +697,8 @@ function renderFit() {
       <td class="n">&mdash;</td><td class="n">&mdash;</td></tr>`;
 
   host.innerHTML = `
-    <div class="note ${r.chosen ? "ok" : "bad"}">${r.chosen
-        ? "These data support " + verdict : verdict}</div>
-    <details class="adv"><summary>What was done to the map first</summary>
+    <div class="note ${r.chosen ? "ok" : "bad"}">${verdict}</div>
+    <details class="adv"><summary>Processing before the fit</summary>
       <div class="inner">
         ${(r.notes || []).map(n => `<div class="note">${esc(n)}</div>`).join("")}
         <dl class="kv">
