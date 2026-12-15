@@ -63,6 +63,7 @@
       }
       setStatus('Ready.');
     })();
+    loadPromise.catch(function () { loadPromise = null; });
     return loadPromise;
   }
 
@@ -80,7 +81,7 @@
       var k = Math.floor(DB / step);
       if (k >= 2) {
         var ys = new Array(y.length), half = Math.floor(k / 2);
-        for (i = 0; i < y.length; i++) { var s = 0, c = 0; for (var j = i - half; j < i - half + k; j++) if (j >= 0 && j < y.length) { s += y[j]; c++; } ys[i] = s / k; }
+        for (i = 0; i < y.length; i++) { var s = 0, c = 0; for (var j = i - half; j < i - half + k; j++) if (j >= 0 && j < y.length) { s += y[j]; c++; } ys[i] = s / c; }
         y = ys;
       }
     }
@@ -214,6 +215,7 @@
     var lo = B0 + pre.lo * DB, hi = B0 + pre.hi * DB;
     for (i = 0; i < 3; i++) { var b = GFAC * NU_REF / pr.g[i]; if (b < lo + 0.03 * (hi - lo) || b > hi - 0.03 * (hi - lo)) { notes.push('g' + (i + 1) + ' lies within 3 % of the sweep edge: widen the field range to capture it'); score += 2; } }
     if (pr.nucName !== 'none' && !(pr.aOk[0] && pr.aOk[1] && pr.aOk[2])) { notes.push('hyperfine outer lines not all resolved inside the window: A on those axes comes from the regression head'); score += 1; }
+    if (nu < 9 || nu > 10) { notes.push('trained on X-band spectra (9.2 to 9.9 GHz); at ' + nu.toFixed(1) + ' GHz the result is not reliable'); score += 5; }
     var pn = Math.max.apply(null, pr.nucP);
     if (!pr.hinted && pn < 0.6) { notes.push('central nucleus ambiguous (top probability ' + pn.toFixed(2) + '): choose the metal above if it is known'); score += 1; }
     return { grade: score === 0 ? 'A' : (score <= 2 ? 'B' : (score <= 4 ? 'C' : 'D')), score: score, notes: notes };
@@ -230,80 +232,80 @@
     V.push('Vary.g = [' + pr.g.map(function (v, i) { return r5(Math.max(3 * (pr.gHi[i] - pr.gLo[i]) / 2, 0.003)); }).join(' ') + '];');
     V.push('Vary.lw = [' + r2(Math.max(3 * pr.lwGs, 0.1)) + ' ' + r2(Math.max(3 * pr.lwLs, 0.1)) + '];');
     var NUC_ES = { none: '', V: 'V', Mo: 'Mo', W: 'W', Cu: 'Cu', Co: 'Co', Cr: 'Cr', Ti: 'Ti', Nb: 'Nb', Re: 'Re', '14N': '14N' };
-    var SHF_ES = { none: '', '1H': '1H', '14N': '14N', '31P': '31P', '19F': '19F' };
-    var nucs = [], Arows = [], Vrows = [];
+    var nucs = [], Arows = [], Vrows = [], raised = '';
     var weak = { W: 850, Mo: 300, Cr: 130, Ti: 90 };
     if (nuc !== 'none') {
       nucs.push(NUC_ES[nuc]);
       var Av = pr.A.map(function (v, i) { return Math.max(3 * (pr.AHi[i] - pr.ALo[i]) / 2, 5); });
-      if (weak[nuc]) { var pm = weak[nuc]; Arows.push(pr.A.map(function (v) { return r2(Math.max(v, 0.35 * pm)); })); Av = Av.map(function (v) { return Math.max(v, 0.5 * pm); }); }
+      if (weak[nuc]) { var pm = weak[nuc]; if (Math.min.apply(null, pr.A) < 0.35 * pm) raised = ', raised from [' + pr.A.map(r1).join(' ') + '] to a typical minimum for ' + nuc; Arows.push(pr.A.map(function (v) { return r2(Math.max(v, 0.35 * pm)); })); Av = Av.map(function (v) { return Math.max(v, 0.5 * pm); }); }
       else Arows.push(pr.A.map(r2));
       Vrows.push(Av.map(r2));
     }
-    if (pr.ashf && pr.shfName !== 'none' && pr.nshf > 0 && Math.max.apply(null, pr.shfP) > 0.5) {
-      for (var k = 0; k < Math.min(pr.nshf, 4); k++) { nucs.push(SHF_ES[pr.shfName]); Arows.push([r2(pr.ashf || 0), r2(pr.ashf || 0), r2(pr.ashf || 0)]); Vrows.push(['5.00', '5.00', '5.00']); }
-    }
     if (nucs.length) {
       L.push("Sys.Nucs = '" + nucs.join(',') + "';");
-      L.push('Sys.A = [' + Arows.map(function (r) { return r.join(' '); }).join('; ') + '];   % MHz');
+      L.push('Sys.A = [' + Arows.map(function (r) { return r.join(' '); }).join('; ') + '];   % MHz' + raised);
       V.push('Vary.A = [' + Vrows.map(function (r) { return r.join(' '); }).join('; ') + '];');
     }
     if (Math.max.apply(null, pr.gS) > 0.002) { L.push('Sys.gStrain = [' + pr.gS.map(r5).join(' ') + '];'); V.push('Vary.gStrain = [' + pr.gS.map(function (v) { return r5(Math.max(0.8 * v, 0.002)); }).join(' ') + '];'); }
     if (Math.max.apply(null, pr.HS) > 10) { L.push('Sys.HStrain = [' + pr.HS.map(r1).join(' ') + '];   % MHz'); V.push('Vary.HStrain = [' + pr.HS.map(function (v) { return r1(Math.max(0.8 * v, 5)); }).join(' ') + '];'); }
     if (nuc !== 'none' && Math.max.apply(null, pr.AS) > 5) { L.push('Sys.AStrain = [' + pr.AS.map(r1).join(' ') + '];   % MHz'); V.push('Vary.AStrain = [' + pr.AS.map(function (v) { return r1(Math.max(0.8 * v, 3)); }).join(' ') + '];'); }
+    if (pr.shfName !== 'none' && pr.nshf > 0 && Math.max.apply(null, pr.shfP) > 0.5) L.push('% possible ligand splitting from ' + pr.nshf + ' x ' + pr.shfName + ': add it to Sys.Nucs and Sys.A to fit it');
     return L.concat(['']).concat(V).join('\n');
   }
 
-  // first-order powder simulation (for the overlay), canonical grid
-  function simulate(g, A, nuc, lwG, lwL, HS, nu, modamp) {
-    var iso = ISO[nuc] || [], i, k;
-    var magFrac = 0; iso.forEach(function (s) { magFrac += s[0]; });
-    var sticks = [];
-    if (magFrac < 1) sticks.push({ w: 1 - magFrac, m: 0, sc: 0 });
-    iso.forEach(function (s) { var I = s[1]; for (var m = -I; m <= I + 1e-9; m += 1) sticks.push({ w: s[0] / (2 * I + 1), m: m, sc: s[2] }); });
-    var gm = (g[0] + g[1] + g[2]) / 3, hsAvg = Math.sqrt((HS[0] * HS[0] + HS[1] * HS[1] + HS[2] * HS[2]) / 3) / (gm * MHZ_PER_MT);
-    var sig = Math.sqrt(Math.pow(Math.max(lwG, 0.05) / 2.3548, 2) + Math.pow(hsAvg / 2.3548, 2)), gamL = lwL / 2;
-    var gmin = Math.min(g[0], g[1], g[2]), gmax = Math.max(g[0], g[1], g[2]);
+  // powder simulation for the overlay: second-order hyperfine, strains, canonical grid
+  function simulate(g, A, nuc, lwG, lwL, HS, gS, AS, nu, modamp) {
+    var iso = ISO[nuc] || [], i, k, q, magFrac = 0, sticks = [], NB = 24, DW = 0.2, W0 = 0.08, nuM = nu * 1000, sc = NU_REF / nu;
+    iso.forEach(function (s) { magFrac += s[0]; });
+    if (magFrac < 1) sticks.push({ w: 1 - magFrac, m: 0, sc: 0, I: 0 });
+    iso.forEach(function (s) { var I = s[1]; for (var m = -I; m <= I + 1e-9; m += 1) sticks.push({ w: s[0] / (2 * I + 1), m: m, sc: s[2], I: I }); });
+    var gm = (g[0] + g[1] + g[2]) / 3, gmin = Math.min(g[0], g[1], g[2]), gmax = Math.max(g[0], g[1], g[2]);
     var span = GFAC * NU_REF * (1 / gmin - 1 / gmax) + 2 * Math.max(A[0], A[1], A[2]) * 4.5 / (gm * MHZ_PER_MT);
-    var nth = Math.min(1600, Math.max(240, Math.ceil(span / (0.35 * sig)))), nph = Math.max(120, nth >> 1);
-    var hist = new Float64Array(N);
+    var nth = Math.min(1200, Math.max(240, Math.ceil(span / (0.15 * Math.max(lwG, 0.2))))), nph = Math.max(120, nth >> 1);
+    var hist = [], trA = A[0] * A[0] + A[1] * A[1] + A[2] * A[2], trG = g[0] * g[0] + g[1] * g[1] + g[2] * g[2];
     for (var it = 0; it < nth; it++) {
-      var th = (it + 0.5) / nth * Math.PI / 2, st = Math.sin(th), ct = Math.cos(th), l3 = ct * ct;
+      var th = (it + 0.5) / nth * Math.PI / 2, st = Math.sin(th), ct = Math.cos(th);
       for (var ip = 0; ip < nph; ip++) {
-        var ph = (ip + 0.5) / nph * Math.PI / 2, c = Math.cos(ph), s2 = Math.sin(ph);
-        var l1 = st * st * c * c, l2 = st * st * s2 * s2;
-        var g2 = g[0] * g[0] * l1 + g[1] * g[1] * l2 + g[2] * g[2] * l3, gg = Math.sqrt(g2);
-        var K = Math.sqrt(g[0] * g[0] * A[0] * A[0] * l1 + g[1] * g[1] * A[1] * A[1] * l2 + g[2] * g[2] * A[2] * A[2] * l3) / gg;
-        var Bg = GFAC * NU_REF / gg, wt = st;
+        var ph = (ip + 0.5) / nph * Math.PI / 2, c = Math.cos(ph), s2 = Math.sin(ph), l = [st * st * c * c, st * st * s2 * s2, ct * ct];
+        var g2 = 0, g4 = 0, K2 = 0, A4 = 0, hs = 0, dg = [0, 0, 0], dK = [0, 0, 0];
+        for (q = 0; q < 3; q++) {
+          var gl = g[q] * g[q] * l[q]; g2 += gl; g4 += gl * g[q] * g[q]; K2 += gl * A[q] * A[q]; A4 += gl * A[q] * A[q] * A[q] * A[q]; hs += HS[q] * HS[q] * l[q];
+        }
+        var gg = Math.sqrt(g2), K = Math.sqrt(K2 / g2), f2m = 1 / (gg * MHZ_PER_MT) * sc, S1 = 0, S2 = 0;
+        if (K > 0) { S1 = A4 / g2 / (K * K) - K * K; S2 = trA - K * K; }
+        for (q = 0; q < 3; q++) { dg[q] = nuM * g[q] * l[q] * gS[q] / g2; dK[q] = K > 0 ? A[q] * g[q] * g[q] * l[q] * AS[q] / (K * g2) : 0; }
+        var Bg = GFAC * NU_REF / gg, wt = st * (trG - g4 / g2) / gg;
         for (k = 0; k < sticks.length; k++) {
-          var sk = sticks[k], p = (Bg - sk.m * sk.sc * K / (gg * MHZ_PER_MT) * (NU_REF / nu) - B0) / DB;
-          var j0 = Math.floor(p), f = p - j0;
+          var sk = sticks[k], m = sk.m, n2 = sk.I * (sk.I + 1) - m * m;
+          var so = sk.sc * sk.sc * (S1 * m * m + 0.5 * (S2 - S1) * n2) / (2 * nuM);
+          var w2 = hs; for (q = 0; q < 3; q++) { var t = dg[q] + m * sk.sc * dK[q]; w2 += t * t; }
+          var w = Math.sqrt(w2 * f2m * f2m + lwG * lwG), b = Math.min(NB - 1, Math.max(0, Math.round(Math.log(w / W0) / DW)));
+          var p = (Bg - (m * sk.sc * K + so) * f2m - B0) / DB, j0 = Math.floor(p), f = p - j0;
           if (j0 < 0 || j0 >= N - 1) continue;
-          hist[j0] += wt * sk.w * (1 - f); hist[j0 + 1] += wt * sk.w * f;
+          var h = hist[b] || (hist[b] = new Float64Array(N));
+          h[j0] += wt * sk.w * (1 - f); h[j0 + 1] += wt * sk.w * f;
         }
       }
     }
-    var half = Math.ceil((4 * sig + 8 * gamL) / DB), kern = new Float64Array(2 * half + 1), ks = 0;
-    for (i = -half; i <= half; i++) {
-      var x = i * DB, v = Math.exp(-0.5 * x * x / (sig * sig)) / (sig * 2.5066);
-      if (gamL > 0) v = 0.6 * v + 0.4 * (gamL / Math.PI) / (x * x + gamL * gamL);
-      kern[i + half] = v; ks += v;
-    }
     var abs = new Float64Array(N);
-    for (i = 0; i < N; i++) {
-      var h = hist[i]; if (h === 0) continue;
-      var a0 = Math.max(0, i - half), a1 = Math.min(N - 1, i + half);
-      for (var j = a0; j <= a1; j++) abs[j] += h * kern[j - i + half] / ks;
-    }
-    var ma = Math.max((modamp || 0.1) * NU_REF / nu, 0.05), nq = 24, out = new Float64Array(N);
-    for (var q = 0; q < nq; q++) {
+    hist.forEach(function (h, b) {                         // pseudo-Voigt for each width class
+      var fG = W0 * Math.exp(b * DW), fL = lwL, F = Math.pow(Math.pow(fG, 5) + 2.69269 * Math.pow(fG, 4) * fL + 2.42843 * Math.pow(fG, 3) * fL * fL + 4.47163 * fG * fG * Math.pow(fL, 3) + 0.07842 * fG * Math.pow(fL, 4) + Math.pow(fL, 5), 0.2);
+      var r = fL / F, eta = 1.36603 * r - 0.47719 * r * r + 0.11116 * r * r * r, half = Math.min(N, Math.ceil((eta > 0.001 ? 12 : 2.2) * F / DB)), kern = new Float64Array(half + 1), ks = 0, i, j;
+      for (i = 0; i <= half; i++) { var x = i * DB / F; kern[i] = eta * 0.63662 / (1 + 4 * x * x) + (1 - eta) * 0.93944 * Math.exp(-2.77259 * x * x); ks += i ? 2 * kern[i] : kern[i]; }
+      for (i = 0; i < N; i++) {
+        var v = h[i]; if (v === 0) continue; v /= ks;
+        for (j = Math.max(0, i - half); j <= Math.min(N - 1, i + half); j++) abs[j] += v * kern[Math.abs(j - i)];
+      }
+    });
+    var ma = Math.max((modamp || 0.1) * sc, 0.05), nq = 24, out = new Float64Array(N);
+    for (q = 0; q < nq; q++) {
       var phq = (q + 0.5) / nq * Math.PI, cq = Math.cos(phq), sh = (ma / 2) * cq / DB;
       for (i = 0; i < N; i++) { var pp = i + sh, jj = Math.floor(pp), ff = pp - jj; if (jj < 0 || jj >= N - 1) continue; out[i] += cq * (abs[jj] * (1 - ff) + abs[jj + 1] * ff); }
     }
     return out;
   }
   function reconstruct(pr, nu, modamp) {
-    return simulate(pr.g, pr.nucName === 'none' ? [0, 0, 0] : pr.A, pr.nucName, pr.lwG, pr.lwL, pr.HS, nu, modamp);
+    return simulate(pr.g, pr.nucName === 'none' ? [0, 0, 0] : pr.A, pr.nucName, pr.lwG, pr.lwL, pr.HS, pr.gS, pr.nucName === 'none' ? [0, 0, 0] : pr.AS, nu, modamp);
   }
 
   // plot
@@ -371,13 +373,18 @@
       ctx.stroke();
     }
     ctx.textAlign = 'center'; ctx.font = '11px ' + tok('--sans');
-    var lastLabelX = -1e9;
+    var lab = [];
     for (i = 0; i < 3; i++) {
       var kk = (GFAC * NU_REF / pr.g[i] - B0) / DB; if (kk < lo || kk > hi) continue;
       ctx.strokeStyle = tok('--accent'); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(kk), pad.t); ctx.lineTo(X(kk), hmTop + hmH); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = tok('--accent-ink');
-      var lx = Math.max(X(kk), lastLabelX + 18); ctx.fillText('g' + (i + 1), lx, pad.t - 8); lastLabelX = lx;
+      lab.push({ x: X(kk), t: 'g' + (i + 1) });
     }
+    lab.sort(function (a, b) { return a.x - b.x; });
+    for (i = 1; i < lab.length; i++) if (lab[i].x < lab[i - 1].x + 18) {
+      var sft = (lab[i - 1].x + 18 - lab[i].x) / 2; for (k = 0; k < i; k++) if (k === i - 1 || lab[k + 1].x - lab[k].x < 18) lab[k].x -= sft; lab[i].x = lab[i - 1].x + 18;
+    }
+    ctx.fillStyle = tok('--accent-ink');
+    lab.forEach(function (o) { ctx.fillText(o.t, o.x, pad.t - 8); });
     ctx.textAlign = 'left'; ctx.fillStyle = tok('--ink-3');
     ctx.fillText('measured', pad.l + 4, pad.t + 4); ctx.fillStyle = tok('--accent-ink'); ctx.fillText(showFit && fit ? '— reconstruction from the prediction' : '', pad.l + 70, pad.t + 4);
     ctx.fillStyle = tok('--ink-3'); ctx.fillText('g turning-point heatmaps', pad.l + 4, hmTop - 2);
@@ -387,7 +394,7 @@
   window.SuperSpinner = {
     load: load, isReady: function () { return !!session; }, meta: function () { return meta; },
     preprocess: preprocess, predict: predict, reconstruct: reconstruct, renderPlot: renderPlot, toEasySpin: toEasySpin,
-    FAM: FAM, constants: { N: N, B0: B0, DB: DB, NU_REF: NU_REF, GFAC: GFAC }
+    FAM: FAM, NUCLEI: Object.keys(ISO).filter(function (n) { return n !== 'none'; }), constants: { N: N, B0: B0, DB: DB, NU_REF: NU_REF, GFAC: GFAC }
   };
 
   // held-out spectrum demo

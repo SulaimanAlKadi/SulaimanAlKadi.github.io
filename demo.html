@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 
@@ -108,20 +108,20 @@
   <!-- 3. how -->
   <section class="step">
     <h2>How it works</h2>
-    <p class="lede">A one-dimensional ResNet followed by a small Transformer reads the spectrum and returns the g and hyperfine tensors with uncertainties, the identity of the central nucleus, the species family, the linewidths and strains, and the presence and spin fraction of common secondary species. For each g value, the network marks where along the field axis the turning point falls, and g is calculated from that position. The hyperfine couplings are found the same way, from the spacing between the outermost lines. It was trained on over 60,000 EasySpin simulations of S&nbsp;=&nbsp;&frac12; centers from eight families (Cu(II), nitroxides, etc.). On 3,000 held-out spectra the median error in g is 0.003, and the central nucleus is identified three times out of four. Its output is meant as a starting point for an EasySpin refinement.</p>
+    <p class="lede">A one-dimensional ResNet followed by a small Transformer reads the spectrum and returns the g and hyperfine tensors with uncertainties, the identity of the central nucleus, the species family, the linewidths and strains, and the presence of common secondary species. For each g value, the network marks where along the field axis the turning point falls, and g is calculated from that position. The hyperfine couplings are found the same way, from the spacing between the outermost lines. It was trained on over 60,000 EasySpin simulations of S&nbsp;=&nbsp;&frac12; centers from eight families (Cu(II), nitroxides, etc.). On 3,000 held-out spectra the median error in g is 0.003, and the central nucleus is identified three times out of four. Its output is meant as a starting point for an EasySpin refinement.</p>
   </section>
 
   <section class="step" id="notes">
     <h2>Limitations and references</h2>
-    <p style="font-size:.9rem"><b>Known issues.</b> S&nbsp;=&nbsp;&frac12; only. Less reliable on very noisy spectra, on mixtures of several species, and on nuclei with many hyperfine lines (Co, Nb, Re).</p>
+    <p style="font-size:.9rem"><b>Known issues.</b> S&nbsp;=&nbsp;&frac12; powder or frozen-solution spectra at X-band (9.2&ndash;9.9&nbsp;GHz) only. Less reliable on very noisy spectra, on mixtures of several species, and on nuclei with many hyperfine lines (Co, Nb, Re).</p>
     <p style="font-size:.9rem"><b>References.</b> Training spectra and the refinement it seeds: S. Stoll and A. Schweiger, <i>J. Magn. Reson.</i> 178, 42&ndash;55 (2006). The network runs in the browser with onnxruntime-web.</p>
   </section>
 </main>
 
 <footer><div class="wrap"><span>© 2026 Sulaiman AlKadi</span><span></span></div></footer>
 
-<script src="superspinner/demo.js?v=9"></script>
-<script src="superspinner/upload.js?v=8"></script>
+<script src="superspinner/demo.js?v=10"></script>
+<script src="superspinner/upload.js?v=9"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
