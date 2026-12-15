@@ -42,16 +42,17 @@
   var D4_ORB = ['b<sub>2g</sub>', 'e<sub>g</sub>', 'a<sub>1g</sub>', 'b<sub>1g</sub>'], OH_ORB = ['t<sub>2g</sub>', 'e<sub>g</sub>'];
 
   // state <-> controls <-> URL hash
+  function dec(v) { try { return decodeURIComponent(v || ''); } catch (e) { return null; } }
   function readHash() {
     var s = JSON.parse(JSON.stringify(DEF));
     location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
-      var p = kv.split('='), k = p[0], v = decodeURIComponent(p[1] || '');
-      if (!(k in s)) return;
+      var p = kv.split('='), k = p[0], v = dec(p[1]);
+      if (!(k in s) || v === null) return;
       if (k === 'x') s.x = v === 'dq' ? 'dq' : 'delta';
       else if (k === 'mode') s.mode = v === 'corr' ? 'corr' : 'ts';
       else if (k === 'hide') s.hide = v ? v.split(',').map(Number) : [];
       else if (k === 'emax' && v === '') s.emax = '';
-      else if (isFinite(+v)) s[k] = +v;
+      else if (v !== '' && isFinite(+v)) s[k] = +v;
     });
     s.n = Math.min(9, Math.max(1, Math.round(s.n)));
     return s;
@@ -114,7 +115,7 @@
   function status(t, cls) { var e = $('ts-status'); e.textContent = t; e.className = 'ss-status' + (cls ? ' ' + cls : ''); }
 
   function makeWorker() {
-    var w = new Worker('ts-d4h/worker.js?v=5');
+    var w = new Worker('ts-d4h/worker.js?v=7');
     w.onmessage = function (ev) {
       var m = ev.data;
       if (m.id !== reqId) return;                        // superseded
@@ -317,7 +318,7 @@
   window.TSFmt = {                                       // shared with surf.js
     COLORS: COLORS, SPIN: SPIN, INK: INK, GRID: GRID, RULE: RULE, PARENT_MIN: PARENT_MIN, D4_ORB: D4_ORB,
     termHTML: termHTML, parseKey: parseKey, counter: counter, keyHTML: keyHTML, keyText: keyText, cfgHTML: cfgHTML, setHash: setHash,
-    axis: axis, orthoScale: orthoScale, eAxis: eAxis, g10: g10, saveText: saveText, savePNG: savePNG
+    dec: dec, axis: axis, orthoScale: orthoScale, eAxis: eAxis, g10: g10, saveText: saveText, savePNG: savePNG
   };
   window.TSExport = { cut: cutCSV };                     // surf.js and gmap.js add theirs
 
@@ -360,14 +361,17 @@
   var AOMK = { ase: 'aom-se', ape: 'aom-pe', asa: 'aom-sa', apa: 'aom-pa' };
   var AOMD = { ase: 7.5, ape: 1.25, asa: 5, apa: 0.625 };
   function aomFromHash() {                               // AOM values in the hash also open the panel
-    var any = false;
-    location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
-      var p = kv.split('='), k = p[0], v = decodeURIComponent(p[1] || '');
-      if (!(k in AOMK)) return;
-      if (!isFinite(parseFloat(v))) return;
-      $(AOMK[k]).value = v; any = true;
-    });
-    if (any) $('aom').open = true;
+    var h = {};
+    location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='), v = parseFloat(dec(p[1])); if (isFinite(v)) h[p[0]] = v; });
+    var keys = Object.keys(AOMK), set = keys.filter(function (k) { return k in h; });
+    if (!set.length) return;
+    if (set.some(function (k) { return Math.abs(h[k]) > 100; })) {   // older links are in cm-1
+      var old = { ase: 6000, ape: 1000, asa: 4000, apa: 500 }, b = h.bcm > 0 ? h.bcm : 800;
+      keys.forEach(function (k) { h[k] = +((k in h ? h[k] : old[k]) / b).toFixed(4); });
+      set = keys;
+    }
+    set.forEach(function (k) { $(AOMK[k]).value = h[k]; });
+    $('aom').open = true;
   }
 
   // wiring

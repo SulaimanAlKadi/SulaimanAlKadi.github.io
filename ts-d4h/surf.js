@@ -19,7 +19,8 @@
     var s = JSON.parse(JSON.stringify(DEF));
     location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
       var p = kv.split('='), k = p[0];
-      if (k in s) s[k] = decodeURIComponent(p[1] || '');
+      var v = F.dec(p[1]);
+      if (k in s && v !== null) s[k] = v;
     });
     if (!PLANES[s.pl]) s.pl = 'dq';
     return s;
@@ -52,7 +53,7 @@
   function fromControls() {
     var pl = $('s3-plane').value, P = PLANES[pl];
     var s = {
-      n: +$('ts-n').value, CB: num('ts-cb', 4.5), pl: pl, g: Math.round(Math.min(101, Math.max(11, num('s3-g', 61)))),
+      n: +$('ts-n').value, CB: Math.max(0, num('ts-cb', 4.5)), pl: pl, g: Math.round(Math.min(101, Math.max(11, num('s3-g', 61)))),
       op: Math.min(1, Math.max(0.2, num('s3-op', 1))),
       z: $('s3-z').value.trim() === '' ? '' : num('s3-z', ''), gs: $('s3-gs').checked, grp: $('s3-grp').value,
       N: Math.max(1, Math.round(num('s3-N', 8))), ci: $('s3-ci').checked
@@ -85,7 +86,7 @@
   function progress(f) { var p = $('s3-prog'); p.hidden = f === null; if (f !== null) p.value = f; }
 
   function makeWorker() {
-    var w = new Worker('ts-d4h/worker.js?v=5');
+    var w = new Worker('ts-d4h/worker.js?v=7');
     w.onmessage = function (ev) {
       var m = ev.data;
       if (m.id !== reqId) return;
@@ -111,7 +112,7 @@
     busy = true; progress(0); status('Computing.');
     worker.postMessage(req);
   }
-  function schedule() { if (!last) return; clearTimeout(timer); timer = setTimeout(run, 300); }
+  function schedule() { if (!last && !busy) return; clearTimeout(timer); timer = setTimeout(run, 300); }
 
   // data -> surfaces
   function fieldAt(pl, a, b) {
@@ -292,7 +293,7 @@
     var f = function (x) { x = Math.abs(x) < 5e-10 ? 0 : x; return x.toFixed(4); }, rows = cis.map(function (c, i) {
       return '<tr data-ci="' + i + '" title="Show both surfaces"><td>' + ciPair(c) + '</td><td>' + f(c.Dq) + '</td><td>' + f(c.Ds) + '</td><td>' + f(c.Dt) + '</td><td>' +
              ciZ(c).toFixed(3) + '</td><td>' +
-             (c.onAxis ? 'O<sub>h</sub> axis' : '') + '</td></tr>';
+             (c.onAxis ? 'O<sub>h</sub> axis' : '') + (last.s.z !== '' && ciZ(c) > last.s.z ? ' above the E/B limit' : '') + '</td></tr>';
     });
     box.innerHTML = '<table class="t s3-citab"><thead><tr><th>Pair</th><th>Dq/B</th><th>Ds/B</th><th>Dt/B</th><th>E/B' + (last.s.gs ? ' (from ground)' : '') + '</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
   }

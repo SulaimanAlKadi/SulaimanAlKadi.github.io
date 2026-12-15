@@ -10,7 +10,8 @@
 
   function readHash() {
     location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
-      var p = kv.split('='), k = p[0], v = decodeURIComponent(p[1] || '');
+      var p = kv.split('='), k = p[0], v = '';
+      try { v = decodeURIComponent(p[1] || ''); } catch (e) { return; }
       if (k === 'p' && CAPS[v]) st.p = v;
       else if ((k === 'az' || k === 'el') && /^\d+$/.test(v)) st[k] = +v;
     });

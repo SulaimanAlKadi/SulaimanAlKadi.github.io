@@ -5,6 +5,7 @@ const root = document.documentElement;
 const cover = document.getElementById("cover");
 if (!cover || !root.classList.contains("cover-on")) { if (cover) cover.remove(); return; }
 const canvas = cover.querySelector("canvas");
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) { bail(); return; }
 
 // tunables
 const SIM_SCALE   = 0.26;   // simulation cells per CSS pixel
@@ -95,7 +96,9 @@ void main(){
   float lens = exp(-dot(dm,dm)/(2.*${LENS_SIGMA}.*${LENS_SIGMA}.)) * mAmt;
   vec2 qs = q + (mouse - q) * lens * ${LENS_PULL};
   vec4 s = texture(tex, vec2(qs.x*dpr/res.x, 1.0 - qs.y*dpr/res.y));
-  float u = s.r, v = s.g, c = s.b, age = s.a;
+  float u = s.r, v = s.g, c = s.b;
+  ivec2 sz = textureSize(tex, 0);
+  float age = texelFetch(tex, clamp(ivec2(vec2(qs.x*dpr/res.x, 1.0 - qs.y*dpr/res.y)*vec2(sz)), ivec2(0), sz - 1), 0).a;
   float E = smoothstep(0.0, ${FLASH_RISE.toFixed(1)}, age) * (1.0 - smoothstep(${(FLASH_RISE+FLASH_HOLD).toFixed(1)}, ${(FLASH_RISE+FLASH_HOLD+FLASH_FALL).toFixed(1)}, age));
   c = max(c, E);
   vec3 red = vec3(0.82, 0.25, 0.12), redL = vec3(0.93, 0.44, 0.19), mid = vec3(0.56, 0.38, 0.48);
@@ -221,12 +224,13 @@ on(window, "resize", onResize);
 rebuild();
 let last = performance.now(), stepDebt = 0;
 function frame(now){
-  const dtms = Math.min(now - last, 100); last = now;
+  const dtms = Math.max(0, Math.min(now - last, 100)); last = now;
   mouse.amt += ((mouse.on?1:0) - mouse.amt) * Math.min(1, dtms/250);
   gl.useProgram(pSim); gl.viewport(0,0,simW,simH);
   const c = toSim(mouse.x, mouse.y);
   stepDebt += dtms * STEPS_PER_S / 1000;
   const n = Math.floor(stepDebt); stepDebt -= n;
+  while (n > 0 && stirs.length > n) { const a = stirs.shift(); stirs[0][0] = a[0]; stirs[0][1] = a[1]; }
   for (let s=0; s<n; s++) {
     const ev = {};
     if (mouse.on && !mouse.down) { ev.cur = c; ev.cur0 = (s===0 && prevC) ? prevC : c; }
@@ -234,7 +238,7 @@ function frame(now){
     if (stirs.length) ev.stir = stirs.shift();
     step(ev);
   }
-  pulseAt = null; prevC = (mouse.on && !mouse.down) ? c : null;
+  if (n > 0) { pulseAt = null; prevC = (mouse.on && !mouse.down) ? c : null; }
   gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,W,H);
   gl.useProgram(pShow);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex[cur]);

@@ -1,7 +1,7 @@
 // sweeps for the D4h page (1D cuts, 2D grids); worker or main thread
 (function (root) {
   'use strict';
-  if (!root.TSD4h && typeof importScripts === 'function') importScripts('engine.js?v=4');
+  if (!root.TSD4h && typeof importScripts === 'function') importScripts('engine.js?v=7');
   var TS = root.TSD4h, shells = {};
 
   function shell(n) { return shells[n] || (shells[n] = new TS.Shell(n)); }

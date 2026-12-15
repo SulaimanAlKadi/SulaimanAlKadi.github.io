@@ -14,7 +14,8 @@
     var s = JSON.parse(JSON.stringify(DEF));
     location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
       var p = kv.split('='), k = p[0];
-      if (k in s) s[k] = decodeURIComponent(p[1] || '');
+      var v = F.dec(p[1]);
+      if (k in s && v !== null) s[k] = v;
     });
     return s;
   }
@@ -25,7 +26,7 @@
   }
   function fromControls() {
     return {
-      n: +$('ts-n').value, CB: num('ts-cb', 4.5), q: [num('gm-q0', 0.5), num('gm-q1', 3.5)], s: [num('gm-s0', -1.5), num('gm-s1', 1.5)],
+      n: +$('ts-n').value, CB: Math.max(0, num('ts-cb', 4.5)), q: [num('gm-q0', 0.5), num('gm-q1', 3.5)], s: [num('gm-s0', -1.5), num('gm-s1', 1.5)],
       t: [num('gm-t0', -0.75), num('gm-t1', 0.75)], g: Math.round(Math.min(41, Math.max(5, num('gm-n', 21)))),
       view: $('gm-view').value, ax: $('gm-ax').value, i: Math.round(num('gm-i', -1))
     };
@@ -43,7 +44,7 @@
     return { cmd: 'ground', id: ++reqId, n: s.n, CB: s.CB, q: [s.q[0], s.q[1], s.g], s: [s.s[0], s.s[1], s.g], t: [s.t[0], s.t[1], s.g] };
   }
   function makeWorker() {
-    var w = new Worker('ts-d4h/worker.js?v=5');
+    var w = new Worker('ts-d4h/worker.js?v=7');
     w.onmessage = function (ev) {
       var m = ev.data;
       if (m.id !== reqId) return;
@@ -67,7 +68,7 @@
     busy = true; progress(0); status('Computing.');
     worker.postMessage(req);
   }
-  function schedule() { if (!last) return; clearTimeout(timer); timer = setTimeout(run, 300); }
+  function schedule() { if (!last && !busy) return; clearTimeout(timer); timer = setTimeout(run, 300); }
 
   // data
   function idx(res, v) { var iq = v % res.nq, r = (v - iq) / res.nq, is = r % res.ns; return [iq, is, (r - is) / res.ns]; }
