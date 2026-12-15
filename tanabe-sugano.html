@@ -10,9 +10,9 @@
 <meta name="description" content="Tanabe-Sugano diagrams for d1-d9 ions in tetragonal (D4h) ligand fields, computed in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Roboto+Mono&display=swap">
-<link rel="stylesheet" href="style.css?v=19">
-<link rel="stylesheet" href="ts-d4h/ts.css?v=15">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="ts-d4h/ts.css?v=16">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
     <summary>Conventions</summary>
     <div class="inner">
       <ul>
-        <li>All inputs are in units of B, except for the AOM values, which are entered in cm<sup>&minus;1</sup>. Ratios between parameters (Dq, Ds, Dt) are unitless.</li>
+        <li>All inputs are in units of B. Ratios between parameters (Dq, Ds, Dt) are unitless.</li>
         <li>For the electron-repulsion terms, the Slater&ndash;Condon parameter F<sub>0</sub> (part of Racah A) shifts every state of a given d<sup>n</sup> configuration by the same amount, so it is dropped (B = F<sub>2</sub> &minus; 5F<sub>4</sub>, C = 35F<sub>4</sub>). If you want the full Racah expressions, you will need to add this term back in; for plotting purposes it is essentially just an offset, so leaving it out makes things easier.</li>
         <li>This way of calculating energies does not include spin&ndash;orbit coupling. SOC makes these calculations substantially more difficult, so although I might implement it at some point, it is not currently included.</li>
         <li>Condon&ndash;Shortley phases are used for the complex d orbitals, so keep this in mind if some sign conventions appear unusual.</li>
@@ -59,8 +59,6 @@
       </select></label>
       <label>C/B <input id="ts-cb" type="number" step="0.05" min="0" value="4.5"></label>
       <label>Cut <select id="ts-mode"><option value="ts">Tanabe&ndash;Sugano: fixed Ds/Dq, Dt/Dq</option><option value="corr">Correlation: fixed Dq, distortion</option></select></label>
-      <label>Units <select id="ts-u"><option value="B">B</option><option value="cm">cm&#8315;&sup1;</option></select></label>
-      <label>B = <input id="ts-bcm" type="number" step="10" min="1" value="800"> cm&#8315;&sup1;</label>
     </div>
     <div class="optrow">
       <label class="ts-only">Ds/Dq <input id="ts-rs" type="number" step="0.05" value="0"></label>
@@ -77,11 +75,10 @@
       <summary>Angular overlap model: trans-MA<sub>4</sub>L<sub>2</sub> &rarr; Dq, Ds, Dt</summary>
       <div class="inner">
         <div class="optrow">
-          <label>e<sub>&sigma;</sub>(eq) <input id="aom-se" type="number" step="100" value="6000"></label>
-          <label>e<sub>&pi;</sub>(eq) <input id="aom-pe" type="number" step="100" value="1000"></label>
-          <label>e<sub>&sigma;</sub>(ax) <input id="aom-sa" type="number" step="100" value="4000"></label>
-          <label>e<sub>&pi;</sub>(ax) <input id="aom-pa" type="number" step="100" value="500"></label>
-          <label>in <select id="aom-u"><option value="cm">cm&#8315;&sup1; (with B above)</option><option value="B">units of B</option></select></label>
+          <label>e<sub>&sigma;</sub>(eq) <input id="aom-se" type="number" step="0.25" value="7.5"></label>
+          <label>e<sub>&pi;</sub>(eq) <input id="aom-pe" type="number" step="0.25" value="1.25"></label>
+          <label>e<sub>&sigma;</sub>(ax) <input id="aom-sa" type="number" step="0.25" value="5"></label>
+          <label>e<sub>&pi;</sub>(ax) <input id="aom-pa" type="number" step="0.125" value="0.625"></label>
         </div>
         <p class="cap">Four equatorial ligands A on &plusmn;x, &plusmn;y, two axial ligands L on &plusmn;z; &delta; = e(eq) &minus; e(ax). 10Dq = 3e<sub>&sigma;</sub>(eq) &minus; 4e<sub>&pi;</sub>(eq), Ds = (2/7)(&delta;<sub>&sigma;</sub> + &delta;<sub>&pi;</sub>), Dt = (2/35)(3&delta;<sub>&sigma;</sub> &minus; 4&delta;<sub>&pi;</sub>). Weaker axial ligands (&delta; &gt; 0) give Ds &gt; 0, and Dt &gt; 0 when 3&delta;<sub>&sigma;</sub> &gt; 4&delta;<sub>&pi;</sub>.</p>
         <p class="ss-status" id="aom-out"></p>
@@ -103,7 +100,7 @@
       <button class="btn sm" id="ts-csv" type="button">Download CSV</button>
       <button class="btn sm" id="ts-png" type="button">Download PNG</button>
     </div>
-    <p class="cap" id="ts-conv">Energies in units of B, with C/B as set and F<sub>0</sub> dropped. Along the cut Ds = (Ds/Dq)&middot;Dq and Dt = (Dt/Dq)&middot;Dq; Ds, Dt &gt; 0 means weaker axial ligands (elongation along z). Each curve is the k-th state of one (2S+1, &Gamma;) block of D<sub>4h</sub>; at Ds = Dt = 0 the curves are the O<sub>h</sub> levels. Color marks the spin multiplicity. The correlation diagram holds Dq fixed and runs (Ds, Dt) = &tau;&middot;(right-end values) from &tau; = &minus;1 through the O<sub>h</sub> point &tau; = 0 to &tau; = 1. In cm<sup>&minus;1</sup> mode every energy is multiplied by B, here and in sections 2 and 3; the inputs stay in units of B. The CSV holds the curves shown, in the units shown.</p>
+    <p class="cap" id="ts-conv">Energies are in units of B, as in a standard Tanabe&ndash;Sugano diagram. Positive Ds and Dt mean weaker axial ligands (elongation along z). Colors show the spin multiplicity, and at Ds = Dt = 0 the curves are the O<sub>h</sub> levels. The correlation diagram keeps Dq fixed and runs from the opposite distortion on the left, through O<sub>h</sub> in the middle, to your Ds and Dt on the right.</p>
   </section>
 
   <!-- 2. surfaces -->
@@ -152,10 +149,10 @@
       <button class="btn sm" id="s3-png" type="button">Download PNG</button>
       <a class="btn sm" id="s3-rendered" href="tanabe-sugano-rendered.html">Rendered views (Manim)</a>
     </div>
-    <p class="cap">Each surface is the k-th state of one (2S+1, &Gamma;) block of D<sub>4h</sub>, so it keeps its identity over the whole plane: surfaces of different blocks cross freely, surfaces of the same block touch only at conical intersections. &ldquo;Lowest&rdquo; ranks surfaces by their minimum on the plane; &ldquo;Ground states&rdquo; selects every surface that is the ground state somewhere on it. Color marks the spin multiplicity; within it, shading runs from dark to light with energy on one scale for all surfaces, and the mesh lines follow the grid.</p>
+    <p class="cap">Each surface follows one state across the plane. Surfaces with different symmetry or spin can cross, but surfaces with the same symmetry and spin only meet at conical intersections. &ldquo;Lowest&rdquo; lists the surfaces that reach the lowest energies, and &ldquo;Ground states&rdquo; lists every surface that is the ground state somewhere on the plane. Darker shading means lower energy.</p>
     <h3 class="s3-h">Conical intersections</h3>
     <div id="s3-cis" class="tbl-wrap"><p class="muted">Compute the surfaces to search for them.</p></div>
-    <p class="cap">Searched between neighboring states of the same (2S+1, &Gamma;) block: gap minima on the grid, refined until the gap is below 10<sup>&minus;6</sup> B and kept only if the lower state&rsquo;s eigenvector changes sign around a small loop. Markers (diamonds; open circles on the O<sub>h</sub> axis Ds = Dt = 0) appear when both surfaces are shown; click a row to show them. Pairs degenerate over the whole plane are not cones and are skipped.</p>
+    <p class="cap">These are points where two states with the same symmetry and spin touch. Each one is checked by confirming that the lower state&rsquo;s wavefunction changes sign around a small loop. Click a row to show it on the plot (open circles lie on the O<sub>h</sub> axis). Pairs that are degenerate across the whole plane are left out.</p>
   </section>
 
   <!-- 3. ground-state map -->
@@ -185,13 +182,13 @@
       <button class="btn sm" id="gm-png3" type="button">Download PNG (3D)</button>
       <button class="btn sm" id="gm-png2" type="button">Download PNG (slice)</button>
     </div>
-    <p class="cap">Each voxel is colored by the lowest (2S+1, &Gamma;) level there; boundaries are the zero isosurfaces of E<sub>&Gamma;</sub> &minus; min over the other blocks. The legend gives each domain&rsquo;s share of the box; its boxes show or hide a domain in the 3D view. Click a voxel or a slice cell to open the fixed-ratio cut through it in section 1 (the dotted line marks its Dq).</p>
+    <p class="cap">Each cell is colored by its ground state, and the surfaces mark where the ground state changes. The legend shows how much of the box each state covers, and its checkboxes show or hide that state. Click a cell to open the cut through it in section 1, where the dotted line marks its Dq.</p>
   </section>
 
   <section class="step" id="about">
     <h2>About</h2>
-    <p class="lede">Tanabe&ndash;Sugano diagrams are standard tools for analyzing and interpreting the ligand-field spectra of transition-metal complexes. These diagrams are two-dimensional plots of the energy of each state against Dq/B (or &Delta;/B), which serves as a proxy for ligand-field strength. Notably, Tanabe and Sugano&rsquo;s original treatment, as well as the conventional textbook diagrams, are built for cubic (octahedral) fields, which few real complexes have exactly. Most often, complexes are distorted away from ideal octahedra in a number of ways. One such distortion occurs in tetragonal fields, where the axial and equatorial ligands differ. In these fields, the energy expressions depend not only on Dq but also on two other parameters, Ds and Dt. These radial parameters encode the difference between the axial and equatorial ligand fields. When these additional parameters are included, the diagrams become much more complex, as one now needs (at least) a three-dimensional plot to capture the equivalent Tanabe&ndash;Sugano expressions. The motivation for this program started when I was thinking of ways to accurately describe the electronic spectra and excited states of tetracyanonickelate(II) and realized that a square-planar analogue of a Tanabe&ndash;Sugano diagram would be awfully convenient.</p>
-    <p class="lede">This program is an interactive version of the common Tanabe&ndash;Sugano plots for d<sup>1</sup>&ndash;d<sup>9</sup> ions in D<sub>4h</sub> ligand fields. For each set of parameters, the many-electron Hamiltonian is diagonalized in a determinant basis, with electron repulsion described by the Racah parameters B and C, and every state is labeled by its spin and symmetry. The app has three sections. The first plots energy levels along a one-dimensional cut, either a Tanabe&ndash;Sugano ray at fixed Ds/Dq and Dt/Dq or a correlation diagram from O<sub>h</sub> to D<sub>4h</sub> at fixed Dq, and an angular overlap panel converts e<sub>&sigma;</sub> and e<sub>&pi;</sub> for <i>trans</i>-MA<sub>4</sub>L<sub>2</sub> complexes into Dq, Ds, and Dt. The second plots energy surfaces over a plane in (Dq, Ds, Dt) and locates conical intersections. The third maps the ground state over a three-dimensional grid of (Dq, Ds, Dt), with boundary isosurfaces and slice heatmaps, and clicking any point opens the cut through it.</p>
+    <p class="lede">Tanabe&ndash;Sugano diagrams are standard tools for analyzing and interpreting the ligand-field spectra of transition-metal complexes. These diagrams are two-dimensional plots of the energy of each state against Dq/B (or &Delta;/B), which serves as a proxy for ligand-field strength. Tanabe and Sugano&rsquo;s original treatment, as well as the conventional textbook diagrams, are built for cubic (octahedral) fields, which few real complexes have exactly. Most often, complexes are distorted away from ideal octahedra. One such distortion occurs in tetragonal fields, where the axial and equatorial ligands differ. In these fields, the energy expressions depend not only on Dq but also on two other parameters, Ds and Dt. These radial parameters encode the difference between the axial and equatorial ligand fields. When these additional parameters are included, the diagrams become much more complex, as one now needs (at least) a three-dimensional plot to capture the equivalent Tanabe&ndash;Sugano expressions. The motivation for this program started when I was thinking of ways to accurately describe the electronic spectra and excited states of tetracyanonickelate(II) and realized that a square-planar analogue of a Tanabe&ndash;Sugano diagram would be awfully convenient.</p>
+    <p class="lede">This program is an interactive version of the common Tanabe&ndash;Sugano plots for d<sup>1</sup>&ndash;d<sup>9</sup> ions in D<sub>4h</sub> ligand fields. For each set of parameters, the many-electron Hamiltonian is diagonalized in a determinant basis, with electron repulsion described by the Racah parameters B and C, and every state is labeled by its spin and symmetry.</p>
     <p class="lede">The calculations reproduce the free-ion term energies, the tetragonal d<sup>3</sup> and d<sup>9</sup> expressions in the literature, and the published Tanabe&ndash;Sugano spin crossovers for d<sup>4</sup>&ndash;d<sup>7</sup>. Spin&ndash;orbit coupling is not included.</p>
   </section>
 
@@ -206,9 +203,9 @@
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js" crossorigin="anonymous"></script>
 <script src="ts-d4h/engine.js?v=5"></script>
 <script src="ts-d4h/worker.js?v=6"></script>
-<script src="ts-d4h/app.js?v=13"></script>
-<script src="ts-d4h/surf.js?v=18"></script>
-<script src="ts-d4h/gmap.js?v=8"></script>
+<script src="ts-d4h/app.js?v=14"></script>
+<script src="ts-d4h/surf.js?v=19"></script>
+<script src="ts-d4h/gmap.js?v=9"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

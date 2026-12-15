@@ -324,7 +324,7 @@
     var lo = pre.lo, hi = pre.hi, nu = pre.nu, sc = nu / NU_REF, k, i, y;
     var Blo = (B0 + lo * DB) * sc, Bhi = (B0 + hi * DB) * sc;
     var X = function (kk) { return pad.l + (kk - lo) / (hi - lo) * pw; };
-    ctx.font = '11px ' + tok('--mono'); ctx.fillStyle = tok('--ink-3'); ctx.strokeStyle = tok('--grid'); ctx.lineWidth = 1;
+    ctx.font = '11px ' + tok('--sans'); ctx.fillStyle = tok('--ink-3'); ctx.strokeStyle = tok('--grid'); ctx.lineWidth = 1;
     var tk = ticks(Blo, Bhi); ctx.textAlign = 'center';
     tk.vals.forEach(function (b) {
       var xx = pad.l + ((b / sc - B0) / DB - lo) / (hi - lo) * pw;
@@ -370,7 +370,7 @@
       }
       ctx.stroke();
     }
-    ctx.textAlign = 'center'; ctx.font = '11px ' + tok('--mono');
+    ctx.textAlign = 'center'; ctx.font = '11px ' + tok('--sans');
     var lastLabelX = -1e9;
     for (i = 0; i < 3; i++) {
       var kk = (GFAC * NU_REF / pr.g[i] - B0) / DB; if (kk < lo || kk > hi) continue;

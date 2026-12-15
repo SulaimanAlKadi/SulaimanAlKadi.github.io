@@ -212,8 +212,8 @@
   }
   function plot() {
     var res = last.res, s = last.s, np = res.np, na = res.na, nb = res.nb, P = PLANES[s.pl];
-    var U = F.units(), A = F.axis(P.an, U), Bx = F.axis(P.bn, U), Ez = F.eAxis(U, s.gs), f = U.B, traces = [];
-    var xs = Array.prototype.map.call(res.a, function (x) { return x * A.f; }), ys = Array.prototype.map.call(res.b, function (x) { return x * Bx.f; });
+    var A = F.axis(P.an), Bx = F.axis(P.bn), Ez = F.eAxis(s.gs), traces = [];
+    var xs = Array.from(res.a), ys = Array.from(res.b);
     var shown = last.surf.filter(function (u) { return sel[u.key]; }), cap = s.z === '' ? Infinity : s.z;
     var lo = Math.min.apply(null, last.surf.map(function (u) { return u.min; }));
     var hi = Math.min(cap, Math.max.apply(null, shown.length ? shown.map(function (u) { return u.max; }) : [lo + 1]));
@@ -224,14 +224,14 @@
         var zr = new Array(na), cr = new Array(na);
         for (var ia = 0; ia < na; ia++) {
           var i = i0 + ib * na + ia, e = res.E[i];
-          zr[ia] = e * f;
+          zr[ia] = e;
           cr[ia] = F.cfgHTML(F.D4_ORB, res.cfgList[res.cfg[i]]) + ' (' + res.cfgW[i].toFixed(2) + ')';
         }
         z.push(zr); cd.push(cr);
       }
       traces.push({
         type: 'surface', uid: 's' + u.key.replace('#', '_'), meta: u.key, x: xs, y: ys, z: z, customdata: cd, name: u.html, showscale: false,
-        colorscale: ramp(col), cauto: false, cmin: lo * f, cmax: (hi > lo ? hi : lo + 1) * f, opacity: op,
+        colorscale: ramp(col), cauto: false, cmin: lo, cmax: hi > lo ? hi : lo + 1, opacity: op,
         lighting: { ambient: 0.6, diffuse: 0.68, specular: 0.25, roughness: 0.4, fresnel: 0.05 },
         lightposition: { x: -2e4, y: -3e4, z: 1e5 },
         contours: {
@@ -248,8 +248,8 @@
                showbackground: true, ticks: 'outside', tickcolor: '#8c8c8c', ticklen: 4, tickfont: { size: 11 } };
     // an E cap clips through the z range (smooth cut; nulling values left saw-tooth holes at grid resolution)
     var narrow = ($('s3-plot').clientWidth || window.innerWidth) < 600;
-    var zax = { title: { text: narrow ? (U.cm ? 'E (cm⁻¹)' : 'E/B') : Ez.text } };   // phones: short title
-    if (s.z !== '' && s.z > lo) zax.range = [(lo - 0.02 * (s.z - lo)) * f, s.z * f];
+    var zax = { title: { text: narrow ? 'E/B' : Ez.text } };   // phones: short title
+    if (s.z !== '' && s.z > lo) zax.range = [lo - 0.02 * (s.z - lo), s.z];
     var H = narrow ? 400 : window.innerWidth <= 820 ? 460 : 640, k = F.orthoScale($('s3-plot'), H, 1.45);
     var layout = {
       height: H, margin: { l: 0, r: 0, t: 10, b: 0 }, paper_bgcolor: '#fff', uirevision: s.pl + '|' + res.n,
@@ -276,12 +276,12 @@
     var t = { type: 'scatter3d', mode: 'markers', x: [], y: [], z: [], text: [], showlegend: false, name: 'conical intersections',
               marker: { size: 5, color: F.INK, symbol: [], line: { color: '#fff', width: 1 } },
               hovertemplate: '%{text}<extra></extra>' };
-    var cap = last.s.z === '' ? Infinity : last.s.z, U = F.units(), P = PLANES[last.s.pl], A = F.axis(P.an, U), Bx = F.axis(P.bn, U);
+    var cap = last.s.z === '' ? Infinity : last.s.z;
     (last.res.cis || []).forEach(function (c) {
       if (!sel[c.lower] || !sel[c.upper] || ciZ(c) > cap) return;
-      t.x.push(c.a * A.f); t.y.push(c.b * Bx.f); t.z.push(ciZ(c) * U.B); t.marker.symbol.push(c.onAxis ? 'circle-open' : 'diamond');
-      t.text.push('<b>Conical intersection</b><br>' + ciPair(c) + '<br>' + (U.cm ? 'E = ' : 'E/B = ') + F.eAxis(U).fmt(ciZ(c), 3) + '<br>Dq, Ds, Dt = ' +
-                  [c.Dq, c.Ds, c.Dt].map(function (x) { return U.cm ? (x * U.B).toFixed(1) : x.toFixed(4); }).join(', ') + (U.cm ? ' cm⁻¹' : ' B') + (c.onAxis ? '<br>on the O<sub>h</sub> axis' : ''));
+      t.x.push(c.a); t.y.push(c.b); t.z.push(ciZ(c)); t.marker.symbol.push(c.onAxis ? 'circle-open' : 'diamond');
+      t.text.push('<b>Conical intersection</b><br>' + ciPair(c) + '<br>E/B = ' + ciZ(c).toFixed(3) + '<br>Dq, Ds, Dt = ' +
+                  [c.Dq, c.Ds, c.Dt].map(function (x) { return x.toFixed(4); }).join(', ') + ' B' + (c.onAxis ? '<br>on the O<sub>h</sub> axis' : ''));
     });
     return t;
   }
@@ -289,28 +289,25 @@
     var box = $('s3-cis'), cis = last.res.cis;
     if (!cis) { box.innerHTML = '<p class="muted">Conical-intersection search is off.</p>'; return; }
     if (!cis.length) { box.innerHTML = '<p class="muted">No conical intersections between same-symmetry states on this plane.</p>'; return; }
-    var U = F.units(), f = function (x) { x = Math.abs(x) < 5e-10 ? 0 : x; return U.cm ? (x * U.B).toFixed(1) : x.toFixed(4); }, rows = cis.map(function (c, i) {
+    var f = function (x) { x = Math.abs(x) < 5e-10 ? 0 : x; return x.toFixed(4); }, rows = cis.map(function (c, i) {
       return '<tr data-ci="' + i + '" title="Show both surfaces"><td>' + ciPair(c) + '</td><td>' + f(c.Dq) + '</td><td>' + f(c.Ds) + '</td><td>' + f(c.Dt) + '</td><td>' +
-             (U.cm ? (ciZ(c) * U.B).toFixed(1) : ciZ(c).toFixed(3)) + '</td><td>' +
+             ciZ(c).toFixed(3) + '</td><td>' +
              (c.onAxis ? 'O<sub>h</sub> axis' : '') + '</td></tr>';
     });
-    var un = U.cm ? ' (cm<sup>&minus;1</sup>)' : '/B';
-    box.innerHTML = '<table class="t s3-citab"><thead><tr><th>Pair</th><th>Dq' + un + '</th><th>Ds' + un + '</th><th>Dt' + un + '</th><th>' +
-      (U.cm ? 'E' + un : 'E/B') + (last.s.gs ? ' (from ground)' : '') + '</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+    box.innerHTML = '<table class="t s3-citab"><thead><tr><th>Pair</th><th>Dq/B</th><th>Ds/B</th><th>Dt/B</th><th>E/B' + (last.s.gs ? ' (from ground)' : '') + '</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table>';
   }
 
-  // export: the shown surfaces on the grid, units shown
+  // export: the shown surfaces on the grid
   function surfCSV() {
-    var res = last.res, s = last.s, np = res.np, U = F.units(), P = PLANES[s.pl], A = F.axis(P.an, U), Bx = F.axis(P.bn, U);
-    var pl = plane(s), un = U.cm ? ' (cm-1)' : '/B', on = last.surf.filter(function (u) { return sel[u.key]; }), g = F.g10;
-    var asc = function (t) { return t.replace('⁻¹', '-1'); };
-    var rows = [[asc(A.text), asc(Bx.text), 'Dq' + un, 'Ds' + un, 'Dt' + un].concat(on.map(function (u) {
+    var res = last.res, s = last.s, np = res.np, P = PLANES[s.pl];
+    var pl = plane(s), on = last.surf.filter(function (u) { return sel[u.key]; }), g = F.g10;
+    var rows = [[P.an, P.bn, 'Dq/B', 'Ds/B', 'Dt/B'].concat(on.map(function (u) {
       return 'E(' + F.keyText(u.key, last.sc) + ')' + (s.gs ? ' from ground' : '');
     })).join(',')];
     for (var ib = 0; ib < res.nb; ib++) for (var ia = 0; ia < res.na; ia++) {
       var t = ib * res.na + ia, fl = fieldAt(pl, res.a[ia], res.b[ib]);
-      rows.push([g(res.a[ia] * A.f), g(res.b[ib] * Bx.f), g(fl.Dq * U.B), g(fl.Ds * U.B), g(fl.Dt * U.B)].concat(on.map(function (u) {
-        return g(res.E[u.row * np + t] * U.B);
+      rows.push([g(res.a[ia]), g(res.b[ib]), g(fl.Dq), g(fl.Ds), g(fl.Dt)].concat(on.map(function (u) {
+        return g(res.E[u.row * np + t]);
       })).join(','));
     }
     return rows.join('\n') + '\n';
@@ -325,8 +322,6 @@
     window.TSExport.surf = surfCSV;
     $('s3-csv').addEventListener('click', function () { if (last) F.saveText('d' + last.res.n + '_surfaces.csv', surfCSV()); });
     $('s3-png').addEventListener('click', function () { if (last) F.savePNG($('s3-plot'), 'd' + last.res.n + '_surfaces'); });
-    $('ts-u').addEventListener('change', function () { if (last) plot(); });
-    $('ts-bcm').addEventListener('input', function () { if (last && $('ts-u').value === 'cm') plot(); });
     $('s3-plane').addEventListener('change', function () { planeDefaults($('s3-plane').value); schedule(); });
     ['s3-q', 's3-a0', 's3-a1', 's3-b0', 's3-b1', 's3-o', 's3-u', 's3-v', 's3-g', 's3-gs'].forEach(function (id) {
       $(id).addEventListener('change', schedule);

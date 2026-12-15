@@ -7,7 +7,7 @@
   var INK = '#3a3a3a', GRID = '#e9e9e9', RULE = '#d9d9d9';
   var PARENT_MIN = 0.75;                                 // show an Oh parent only above this weight
   var DEF = { n: 2, cb: 4.5, rs: 0, rt: 0, dq: 4, pts: 301, emax: 80, x: 'delta', gs: 1, lab: 1, hide: [],
-              mode: 'ts', cq: 2, cs: 1, ct: 0.6, u: 'B', bcm: 800 };
+              mode: 'ts', cq: 2, cs: 1, ct: 0.6 };
 
   function $(id) { return document.getElementById(id); }
   var sync = /[?&]sync\b/.test(location.search), useWorker = !sync && typeof Worker !== 'undefined';
@@ -49,7 +49,6 @@
       if (!(k in s)) return;
       if (k === 'x') s.x = v === 'dq' ? 'dq' : 'delta';
       else if (k === 'mode') s.mode = v === 'corr' ? 'corr' : 'ts';
-      else if (k === 'u') s.u = v === 'cm' ? 'cm' : 'B';
       else if (k === 'hide') s.hide = v ? v.split(',').map(Number) : [];
       else if (k === 'emax' && v === '') s.emax = '';
       else if (isFinite(+v)) s[k] = +v;
@@ -62,7 +61,6 @@
     $('ts-dq').value = s.dq; $('ts-pts').value = s.pts; $('ts-emax').value = s.emax; $('ts-x').value = s.x;
     $('ts-gs').checked = !!s.gs; $('ts-lab').checked = !!s.lab;
     $('ts-mode').value = s.mode; $('ts-cq').value = s.cq; $('ts-cs').value = s.cs; $('ts-ct').value = s.ct;
-    $('ts-u').value = s.u; $('ts-bcm').value = s.bcm;
     modeUI(s.mode);
   }
   function modeUI(mode) {
@@ -81,8 +79,7 @@
       n: n, cb: num('ts-cb', 4.5, 0), rs: num('ts-rs', 0), rt: num('ts-rt', 0), dq: num('ts-dq', 4, 0.1, 50),
       pts: Math.round(num('ts-pts', 301, 21, 2001)), emax: emax, x: $('ts-x').value, gs: $('ts-gs').checked ? 1 : 0,
       lab: $('ts-lab').checked ? 1 : 0, hide: prev && prev.n === n ? prev.hide : [],
-      mode: $('ts-mode').value, cq: num('ts-cq', 2, 0), cs: num('ts-cs', 1), ct: num('ts-ct', 0.6), u: $('ts-u').value,
-      bcm: num('ts-bcm', 800, 1)
+      mode: $('ts-mode').value, cq: num('ts-cq', 2, 0), cs: num('ts-cs', 1), ct: num('ts-ct', 0.6)
     };
   }
   // the hash is shared with the 3D section (surf.js): each writer replaces only its own keys
@@ -206,20 +203,19 @@
 
   function render() {
     var res = last.res, s = last.s, cv = last.cv, mults = last.mults, np = res.np;
-    // units: energies (and the TS x axis) times B in cm-1 mode; Plotly titles do not decode entities, so use \u
-    var cm = s.u === 'cm', yu = cm ? s.bcm : 1, corr = s.mode === 'corr', xs = new Array(np), xf = s.x === 'dq' ? 1 : 10, xname, xhov, ename;
-    for (var t = 0; t < np; t++) xs[t] = corr ? 2 * res.a[t] - 1 : xf * yu * res.a[t];
+    var corr = s.mode === 'corr', xs = new Array(np), xf = s.x === 'dq' ? 1 : 10, xname, xhov, ename;
+    for (var t = 0; t < np; t++) xs[t] = corr ? 2 * res.a[t] - 1 : xf * res.a[t];
     if (corr) { xname = 'distortion τ (Ds, Dt = τ × right-end values)'; xhov = 'τ = %{x:.3f}'; }
     else {
-      xname = (s.x === 'dq' ? 'Dq' : 'Δ') + (cm ? ' (cm⁻¹)' : '/B');
-      xhov = xname.replace(/ \(cm.*\)/, '') + ' = %{x:' + (cm ? '.0f}' : '.2f}') + (cm ? ' cm⁻¹' : '');
+      xname = (s.x === 'dq' ? 'Dq' : 'Δ') + '/B';
+      xhov = xname + ' = %{x:.2f}';
     }
-    ename = cm ? 'E (cm⁻¹' + (s.gs ? ', from the ground state)' : ')') : (s.gs ? 'E/B (from the ground state)' : 'E/B');
-    var ehov = cm ? 'E = %{y:.0f} cm⁻¹' : 'E/B = %{y:.2f}';
+    ename = s.gs ? 'E/B (from the ground state)' : 'E/B';
+    var ehov = 'E/B = %{y:.2f}';
     var seen = {}, traces = [], ymin = Infinity, ymax = -Infinity;
     cv.forEach(function (c) {
       var mi = mults.indexOf(c.mult), on = s.hide.indexOf(c.mult) < 0, y = new Array(np);
-      for (var t = 0; t < np; t++) y[t] = c.y[t] * yu;
+      for (var t = 0; t < np; t++) y[t] = c.y[t];
       var tr = {
         type: 'scatter', mode: 'lines', x: xs, y: y, name: c.html,
         legendgroup: 'm' + c.mult, line: { color: COLORS[mi], width: 2 }, customdata: c.cd, visible: on,
@@ -230,7 +226,7 @@
       if (on) for (t = 0; t < np; t++) { ymin = Math.min(ymin, y[t]); ymax = Math.max(ymax, y[t]); }
     });
     if (!isFinite(ymin)) { ymin = 0; ymax = 1; }
-    var top = s.emax === '' ? ymax : s.emax * yu, pad = 0.02 * (top - ymin || 1);
+    var top = s.emax === '' ? ymax : s.emax, pad = 0.02 * (top - ymin || 1);
     var yr = [ymin - pad, top + pad];
     // phone width: no Plotly legend (the spin toggles above carry the colours, the end labels the terms)
     var gd = $('ts-plot'), narrow = (gd.clientWidth || window.innerWidth) < 600, H = narrow ? 500 : 620;
@@ -251,7 +247,7 @@
                                 showarrow: false, bgcolor: '#fff', font: { size: 11, color: INK } });
     }
     if (corr) vline(0, 'O<sub>h</sub>');
-    else if (cutMark && cutMark.rs === s.rs && cutMark.rt === s.rt && cutMark.dq <= s.dq) vline(xf * yu * cutMark.dq, cutMark.text);
+    else if (cutMark && cutMark.rs === s.rs && cutMark.rt === s.rt && cutMark.dq <= s.dq) vline(xf * cutMark.dq, cutMark.text);
     Plotly.react(gd, traces, layout, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['lasso2d', 'select2d'] });
     if (!gd._tsBound) {                                  // legend clicks change visibility: relabel
       gd._tsBound = true;
@@ -265,18 +261,18 @@
   }
   var wasNarrow = null;
 
-  // export (what is drawn, in the units shown)
+  // export
   function g10(x) { return String(+x.toPrecision(10)); }
   function cutCSV() {
-    var res = last.res, s = last.s, np = res.np, f = s.u === 'cm' ? s.bcm : 1, un = s.u === 'cm' ? ' (cm-1)' : '/B';
+    var res = last.res, s = last.s, np = res.np;
     var gd = $('ts-plot'), on = last.cv.filter(function (c, i) { return gd.data[i] && gd.data[i].visible === true; });
-    var head = (s.mode === 'corr' ? ['tau'] : []).concat(['Dq' + un, 'Ds' + un, 'Dt' + un], on.map(function (c) {
+    var head = (s.mode === 'corr' ? ['tau'] : []).concat(['Dq/B', 'Ds/B', 'Dt/B'], on.map(function (c) {
       return 'E(' + c.txt + ')' + (s.gs ? ' from ground' : '');
     }));
     var rows = [head.join(',')];
     for (var t = 0; t < np; t++) {
       var a = res.a[t], tau = 2 * a - 1, fld = s.mode === 'corr' ? [s.cq, tau * s.cs, tau * s.ct] : [a, s.rs * a, s.rt * a];
-      var r = (s.mode === 'corr' ? [g10(tau)] : []).concat(fld.map(function (x) { return g10(x * f); }), on.map(function (c) { return g10(c.y[t] * f); }));
+      var r = (s.mode === 'corr' ? [g10(tau)] : []).concat(fld.map(g10), on.map(function (c) { return g10(c.y[t]); }));
       rows.push(r.join(','));
     }
     return rows.join('\n') + '\n';
@@ -290,18 +286,12 @@
   // orthographic 3D scenes are sized by their aspect ratio: about 0.776 x ratio x height px; keep the box within
   // ~80 % of the plot width (phones; the axis titles need the rest), up to the desktop value
   function orthoScale(gd, H, kmax) { var W = gd.clientWidth || window.innerWidth; return Math.min(kmax, 0.8 * W / (0.776 * H)); }
-  function units() { var cm = $('ts-u').value === 'cm'; return { cm: cm, B: cm ? num('ts-bcm', 800, 1) : 1 }; }
-  // axis name in B ('Ds/B') -> its form in the units shown; ratios (Dt/Dq) and s, t are unchanged
-  function axis(name, U) {
-    var byB = U.cm && /\/B$/.test(name), base = name.replace(/\/B$/, '');
-    return { text: byB ? base + ' (cm⁻¹)' : name, f: byB ? U.B : 1,
-             hov: function (v) { return byB ? base + ' = %{' + v + ':.0f} cm⁻¹' : name + ' = %{' + v + ':.2f}'; },
-             fmt: function (x, d) { return byB ? (x * U.B).toFixed(1) : x.toFixed(d); } };
+  function axis(name) {
+    return { text: name, hov: function (v) { return name + ' = %{' + v + ':.2f}'; }, fmt: function (x, d) { return x.toFixed(d); } };
   }
-  function eAxis(U, gs) {
-    return { text: U.cm ? 'E (cm⁻¹' + (gs ? ', from the ground state)' : ')') : (gs ? 'E/B (from the ground state)' : 'E/B'),
-             hov: function (v) { return U.cm ? 'E = %{' + v + ':.0f} cm⁻¹' : 'E/B = %{' + v + ':.2f}'; },
-             fmt: function (x, d) { return U.cm ? (x * U.B).toFixed(1) + ' cm⁻¹' : x.toFixed(d); } };
+  function eAxis(gs) {
+    return { text: gs ? 'E/B (from the ground state)' : 'E/B', hov: function (v) { return 'E/B = %{' + v + ':.2f}'; },
+             fmt: function (x, d) { return x.toFixed(d); } };
   }
 
   // direct labels at the right end of every visible curve, pushed apart to 13 px
@@ -327,7 +317,7 @@
   window.TSFmt = {                                       // shared with surf.js
     COLORS: COLORS, SPIN: SPIN, INK: INK, GRID: GRID, RULE: RULE, PARENT_MIN: PARENT_MIN, D4_ORB: D4_ORB,
     termHTML: termHTML, parseKey: parseKey, counter: counter, keyHTML: keyHTML, keyText: keyText, cfgHTML: cfgHTML, setHash: setHash,
-    units: units, axis: axis, orthoScale: orthoScale, eAxis: eAxis, g10: g10, saveText: saveText, savePNG: savePNG
+    axis: axis, orthoScale: orthoScale, eAxis: eAxis, g10: g10, saveText: saveText, savePNG: savePNG
   };
   window.TSExport = { cut: cutCSV };                     // surf.js and gmap.js add theirs
 
@@ -355,10 +345,9 @@
 
   // AOM panel (trans-MA4L2, L on z)
   function aom() {
-    var u = $('aom-u').value === 'cm' ? num('ts-bcm', 800, 1) : 1;
-    var e = ['aom-se', 'aom-pe', 'aom-sa', 'aom-pa'].map(function (id) { return num(id, 0) / u; });
-    var f = TS.aomToCF(e[0], e[1], e[2], e[3]), o = TS.orbitalEnergies(f.Dq, f.Ds, f.Dt), bcm = num('ts-bcm', 800, 1);
-    function both(x) { return x.toFixed(3) + ' B (' + Math.round(x * bcm) + ' cm⁻¹)'; }
+    var e = ['aom-se', 'aom-pe', 'aom-sa', 'aom-pa'].map(function (id) { return num(id, 0); });
+    var f = TS.aomToCF(e[0], e[1], e[2], e[3]), o = TS.orbitalEnergies(f.Dq, f.Ds, f.Dt);
+    function both(x) { return x.toFixed(3) + ' B'; }
     $('aom-out').textContent = 'Dq = ' + both(f.Dq) + ', Ds = ' + both(f.Ds) + ', Dt = ' + both(f.Dt) + '.  Orbital energies from the barycenter: ' +
       ['b1g', 'a1g', 'b2g', 'eg'].map(function (k) { return k + ' ' + (o[k] >= 0 ? '+' : '') + o[k].toFixed(2) + ' B'; }).join(', ') +
       (f.Dq > 0 ? '' : '  (Dq must be positive for a cut)');
@@ -368,15 +357,14 @@
     setHash(Object.keys(AOMK), parts);
     return f;
   }
-  var AOMK = { ase: 'aom-se', ape: 'aom-pe', asa: 'aom-sa', apa: 'aom-pa', au: 'aom-u' };
-  var AOMD = { ase: 6000, ape: 1000, asa: 4000, apa: 500, au: 'cm' };
+  var AOMK = { ase: 'aom-se', ape: 'aom-pe', asa: 'aom-sa', apa: 'aom-pa' };
+  var AOMD = { ase: 7.5, ape: 1.25, asa: 5, apa: 0.625 };
   function aomFromHash() {                               // AOM values in the hash also open the panel
     var any = false;
     location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
       var p = kv.split('='), k = p[0], v = decodeURIComponent(p[1] || '');
       if (!(k in AOMK)) return;
-      if (k === 'au') { if (v !== 'cm' && v !== 'B') return; }
-      else if (!isFinite(parseFloat(v))) return;
+      if (!isFinite(parseFloat(v))) return;
       $(AOMK[k]).value = v; any = true;
     });
     if (any) $('aom').open = true;
@@ -386,16 +374,14 @@
   function init() {
     if (!window.Plotly) { status('Plotly did not load (it comes from a CDN, so an internet connection is needed).', 'bad'); return; }
     toControls(readHash());
-    ['ts-n', 'ts-cb', 'ts-rs', 'ts-rt', 'ts-dq', 'ts-pts', 'ts-emax', 'ts-x', 'ts-gs', 'ts-lab', 'ts-cq', 'ts-cs', 'ts-ct',
-     'ts-u', 'ts-bcm'].forEach(function (id) {
-      $(id).addEventListener(['ts-n', 'ts-x', 'ts-gs', 'ts-lab', 'ts-u'].indexOf(id) >= 0 ? 'change' : 'input', schedule);
+    ['ts-n', 'ts-cb', 'ts-rs', 'ts-rt', 'ts-dq', 'ts-pts', 'ts-emax', 'ts-x', 'ts-gs', 'ts-lab', 'ts-cq', 'ts-cs', 'ts-ct'].forEach(function (id) {
+      $(id).addEventListener(['ts-n', 'ts-x', 'ts-gs', 'ts-lab'].indexOf(id) >= 0 ? 'change' : 'input', schedule);
     });
     $('ts-mode').addEventListener('change', function () { modeUI($('ts-mode').value); run(); });
     $('ts-oh').addEventListener('click', function () {
       $('ts-mode').value = 'ts'; modeUI('ts'); $('ts-rs').value = 0; $('ts-rt').value = 0; run();
     });
-    ['aom-se', 'aom-pe', 'aom-sa', 'aom-pa', 'aom-u', 'ts-bcm'].forEach(function (id) { $(id).addEventListener('input', aom); });
-    $('aom-u').addEventListener('change', aom);
+    ['aom-se', 'aom-pe', 'aom-sa', 'aom-pa'].forEach(function (id) { $(id).addEventListener('input', aom); });
     $('aom-ts').addEventListener('click', function () { var f = aom(); window.TSCut.open(f.Dq, f.Ds, f.Dt, 'AOM point'); });
     $('aom-corr').addEventListener('click', function () { var f = aom(); if (f.Dq > 0) window.TSCut.corr(f.Dq, f.Ds, f.Dt); });
     window.TSAom = aom;

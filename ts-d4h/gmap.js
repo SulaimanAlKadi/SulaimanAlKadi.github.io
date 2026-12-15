@@ -109,8 +109,8 @@
                   showbackground: true, ticks: 'outside', tickcolor: '#8c8c8c', ticklen: 4, tickfont: { size: 11 } };   // as in section 2
   function plot3d() {
     var res = last.res, view = $('gm-view').value, nv = res.nv, X = new Array(nv), Y = new Array(nv), Z = new Array(nv), traces = [];
-    var U = F.units(), aq = F.axis(AX.q, U), as = F.axis(AX.s, U), at = F.axis(AX.t, U);
-    for (var v = 0; v < nv; v++) { var f = fieldOf(res, v); X[v] = f.Dq * U.B; Y[v] = f.Ds * U.B; Z[v] = f.Dt * U.B; }
+    var aq = F.axis(AX.q), as = F.axis(AX.s), at = F.axis(AX.t);
+    for (var v = 0; v < nv; v++) { var f = fieldOf(res, v); X[v] = f.Dq; Y[v] = f.Ds; Z[v] = f.Dt; }
     var nk = res.keys.length, size = Math.max(2, Math.round(60 / res.nq));
     last.dom.forEach(function (d) {
       if (view !== 'iso') {
@@ -163,9 +163,9 @@
   }
   function plot2d() {
     var res = last.res, g = sliceGeom(), ax = $('gm-ax').value, i = +$('gm-i').value, nd = last.dom.length;
-    var axv = { q: res.q, s: res.s, t: res.t }, U = F.units(), A = {};
-    ['q', 's', 't'].forEach(function (k) { A[k] = F.axis(AX[k], U); });
-    $('gm-iv').textContent = A[ax].text.replace(/ \(cm⁻¹\)$/, '') + ' = ' + A[ax].fmt(axv[ax][i], 3) + (U.cm ? ' cm⁻¹' : '');
+    var axv = { q: res.q, s: res.s, t: res.t }, A = {};
+    ['q', 's', 't'].forEach(function (k) { A[k] = F.axis(AX[k]); });
+    $('gm-iv').textContent = A[ax].text + ' = ' + A[ax].fmt(axv[ax][i], 3);
     var z = [], text = [], cd = [];
     for (var y = 0; y < g.ny; y++) {
       var zr = [], tr = [], cr = [];
@@ -173,14 +173,14 @@
         var v = g.v(x, y), d = last.dom[last.pos[res.ground[v]]], f = fieldOf(res, v);
         zr.push(last.pos[res.ground[v]]); cr.push(v);
         tr.push('<b>' + d.html + '</b> ground<br>' + [['q', f.Dq], ['s', f.Ds], ['t', f.Dt]].map(function (p) {
-          return (U.cm ? AX[p[0]].replace('/B', '') : AX[p[0]]) + ' = ' + A[p[0]].fmt(p[1], 3) + (U.cm ? ' cm⁻¹' : '');
+          return AX[p[0]] + ' = ' + A[p[0]].fmt(p[1], 3);
         }).join('<br>'));
       }
       z.push(zr); text.push(tr); cd.push(cr);
     }
     var cs = [];
     last.dom.forEach(function (d, j) { cs.push([j / nd, d.color]); cs.push([(j + 1) / nd, d.color]); });
-    var sc = function (k) { return Array.prototype.map.call(axv[k], function (x) { return x * U.B; }); };
+    var sc = function (k) { return Array.prototype.map.call(axv[k], function (x) { return x; }); };
     var trace = { type: 'heatmap', x: sc(g.xa), y: sc(g.ya), z: z, text: text, customdata: cd,
                   zmin: -0.5, zmax: nd - 0.5, colorscale: cs, showscale: false, hovertemplate: '%{text}<br>click: open the cut<extra></extra>' };
     var layout = {
@@ -210,12 +210,12 @@
   }
   function publish() { window.TSPage3G = { res: last.res, s: last.s, dom: last.dom, pos: last.pos, slice: last.slice, openAt: openAt, fieldOf: fieldOf }; }
 
-  // export: one row per voxel, units shown
+  // export: one row per voxel
   function groundCSV() {
-    var res = last.res, U = F.units(), un = U.cm ? ' (cm-1)' : '/B', g = F.g10, rows = ['Dq' + un + ',Ds' + un + ',Dt' + un + ',ground term'];
+    var res = last.res, g = F.g10, rows = ['Dq/B,Ds/B,Dt/B,ground term'];
     for (var v = 0; v < res.nv; v++) {
       var f = fieldOf(res, v), p = F.parseKey(res.keys[res.ground[v]]);
-      rows.push([g(f.Dq * U.B), g(f.Ds * U.B), g(f.Dt * U.B), p.mult + p.irrep].join(','));
+      rows.push([g(f.Dq), g(f.Ds), g(f.Dt), p.mult + p.irrep].join(','));
     }
     return rows.join('\n') + '\n';
   }
@@ -238,8 +238,6 @@
       gd.data.forEach(function (t, i) { if (t.legendgroup === k) idx.push(i); });
       if (idx.length) Plotly.restyle(gd, { visible: ev.target.checked }, idx);
     });
-    $('ts-u').addEventListener('change', function () { if (last) { plot3d(); plot2d(); } });
-    $('ts-bcm').addEventListener('input', function () { if (last && $('ts-u').value === 'cm') { plot3d(); plot2d(); } });
     ['gm-q0', 'gm-q1', 'gm-s0', 'gm-s1', 'gm-t0', 'gm-t1', 'gm-n', 'ts-n', 'ts-cb'].forEach(function (id) { $(id).addEventListener('change', schedule); });
     $('gm-go').addEventListener('click', run);
     $('gm-view').addEventListener('change', function () { if (last) { plot3d(); writeHash(fromControls()); } });
