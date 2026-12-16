@@ -16,6 +16,9 @@ function status(msg, kind) {
   el.textContent = msg;
   el.style.color = kind === "bad" ? "var(--bad)"
     : kind === "ok" ? "var(--ok)" : "var(--ink-3)";
+  const first = $("#loadstatus");
+  first.textContent = S.sets.length ? "" : msg;
+  first.style.color = el.style.color;
 }
 const prog = f => { $("#bar-inner").style.width = `${Math.round(f * 100)}%`; };
 
@@ -80,6 +83,7 @@ function opts() {
 
 /* files */
 const OK_EXT = /\.(csv|txt|dat|tsv|asc|npz|ufs)$/i;
+const readable = name => OK_EXT.test(name) || !name.includes(".");
 
 function readFile(file) {
   return new Promise((res, rej) => {
@@ -97,7 +101,7 @@ function readFile(file) {
 }
 
 async function addFiles(files) {
-  const keep = [...files].filter(f => OK_EXT.test(f.name));
+  const keep = [...files].filter(f => readable(f.name));
   const skipped = files.length - keep.length;
   if (!keep.length) {
     status(`Nothing loadable there${skipped ? `; ${skipped} file(s) of other types were ignored` : ""}.`, "bad");
@@ -120,8 +124,8 @@ async function addFiles(files) {
     });
     if (good && !S.active) S.active = S.sets[0].id;
     renderSets();
-    status(bad.length ? `${good} loaded. ${bad[0]}` : `${good} dataset(s) loaded.`,
-           bad.length ? "warn" : "ok");
+    status(bad.length ? `${good} loaded. ${bad.join(" ")}` : `${good} dataset(s) loaded.`,
+           bad.length ? "bad" : "ok");
   } catch (e) { status(e.message, "bad"); }
   prog(0);
 }
@@ -172,13 +176,14 @@ function renderSets() {
   }).join("");
 
   $("#dstable").innerHTML = `<thead><tr>
-      <th style="width:1.6rem"><input type="checkbox" id="selall" checked></th>
+      <th style="width:1.6rem"><input type="checkbox" id="selall" ${S.sets.every(d => d.sel) ? "checked" : ""}></th>
       <th>Dataset</th><th class="n">delays &times; &lambda;</th>
       <th class="n">delay / ps</th><th class="n">probe / nm</th>
       <th class="n">pump</th><th class="n">state</th></tr></thead><tbody>${rows}</tbody>`;
 
   $$("[data-sel]").forEach(cb => { cb.onchange = () => {
-    const d = S.sets.find(x => x.id === cb.dataset.sel); d.sel = cb.checked; hint(); }; });
+    const d = S.sets.find(x => x.id === cb.dataset.sel); d.sel = cb.checked; hint();
+    $("#selall").checked = S.sets.every(x => x.sel); }; });
   $$("[data-pick]").forEach(a => { a.onclick = ev => {
     ev.preventDefault(); S.active = a.dataset.pick; renderSets(); renderAll(); }; });
   const sa = $("#selall");
@@ -299,9 +304,10 @@ function renderMapPane() {
   }
   host.innerHTML = `
     <div class="optrow" style="margin-top:0">
-      <label><input type="radio" name="mk" value="raw" checked> Measured</label>
-      <label><input type="radio" name="mk" value="corrected"> Corrected</label>
-      <label><input type="radio" name="mk" value="artifact"> Artifact removed</label>
+      ${[["raw", "Measured"], ["corrected", "Corrected"],
+         ["artifact", "Artifact removed"]].map(([k, t]) =>
+        `<label><input type="radio" name="mk" value="${k}"${
+          k === S.mapKind ? " checked" : ""}> ${t}</label>`).join("\n      ")}
       <span style="flex:1"></span>
       <label><input type="checkbox" id="m-chirp" checked> time zero</label>
       <label><input type="checkbox" id="m-pix"> per-wavelength estimates</label>
@@ -338,6 +344,21 @@ function renderMapPane() {
   drawMap();
 }
 
+// nearest source column for each of n evenly spaced positions on the axis
+function columnsOnAxis(xs) {
+  const span = xs[xs.length - 1] - xs[0], mean = span / (xs.length - 1);
+  const even = xs.every((x, i) => Math.abs(x - xs[0] - i * mean) < 0.5 * mean);
+  if (even || !(span > 0)) return xs.map((_, i) => i);
+  const out = [];
+  let k = 0;
+  for (let i = 0; i < 800; i++) {
+    const want = xs[0] + (i + 0.5) / 800 * span;
+    while (k < xs.length - 1 && Math.abs(xs[k + 1] - want) < Math.abs(xs[k] - want)) k++;
+    out.push(k);
+  }
+  return out;
+}
+
 function drawMap() {
   const d = activeSet();
   const cv = $("#mapcv");
@@ -361,7 +382,8 @@ function drawMap() {
 
   // resample rows onto the display axis, nearest source delay per output row
   const rows = Math.round(ih);
-  const img = new ImageData(m.cols, rows);
+  const cols = columnsOnAxis(m.wavelength);
+  const img = new ImageData(cols.length, rows);
   let src = 0;
   for (let r = 0; r < rows; r++) {
     const want = Finv(f0 + (r + 0.5) / rows * (f1 - f0));
@@ -369,8 +391,8 @@ function drawMap() {
                               < Math.abs(m.delay[src] - want)) src++;
     while (src > 0 && Math.abs(m.delay[src - 1] - want)
                      < Math.abs(m.delay[src] - want)) src--;
-    for (let c = 0; c < m.cols; c++) {
-      const v = z[src * m.cols + c], p = (r * m.cols + c) * 4;
+    for (let c = 0; c < cols.length; c++) {
+      const v = z[src * m.cols + cols[c]], p = (r * cols.length + c) * 4;
       if (!isFinite(v)) { img.data[p] = img.data[p + 1] = img.data[p + 2] = 242;
                           img.data[p + 3] = 255; continue; }
       const col = cmap(v / vmax);
@@ -379,7 +401,7 @@ function drawMap() {
     }
   }
   const buf = document.createElement("canvas");
-  buf.width = m.cols; buf.height = rows;
+  buf.width = cols.length; buf.height = rows;
   buf.getContext("2d").putImageData(img, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
@@ -437,12 +459,14 @@ function drawOverlay() {
   if (!ch) return;
   const { dpr, X, Y, T, ih } = MAP;
   const inside = y => y >= T - 1 && y <= T + ih + 1;
+  // the corrected map has time zero at 0 for every wavelength
+  const shift = ch.wavelength.map((_, i) => S.mapKind === "corrected" ? ch.t0_ps[i] : 0);
   if ($("#m-pix") && $("#m-pix").checked) {
     c.fillStyle = "rgba(58,58,58,.55)";
     ch.wavelength.forEach((w, i) => {
       const v = ch.t0_pixel_ps[i];
       if (v === null || !ch.used[i]) return;
-      const y = Y(v);
+      const y = Y(v - shift[i]);
       if (inside(y)) c.fillRect(X(w) - dpr, y - dpr, 2 * dpr, 2 * dpr);
     });
   }
@@ -451,7 +475,7 @@ function drawOverlay() {
     c.beginPath();
     let started = false;
     ch.wavelength.forEach((w, i) => {
-      const x = X(w), y = Y(ch.t0_ps[i]);
+      const x = X(w), y = Y(ch.t0_ps[i] - shift[i]);
       if (!inside(y)) { started = false; return; }
       started ? c.lineTo(x, y) : c.moveTo(x, y);
       started = true;
@@ -507,7 +531,7 @@ function redrawSpectra() {
   const k = d && d.result && d.result.stages.kinetics;
   if (!k || k.error) return;
   plotSpectra("dascv", k.wavelength, k.das, k.taus, k.has_infinite);
-  if (k.eas) plotSpectra("eascv", k.wavelength, k.eas, k.taus, false);
+  if (k.eas) plotSpectra("eascv", k.wavelength, k.eas, k.taus, k.has_infinite);
 }
 
 function plotSpectra(id, lam, rows, taus, hasInf) {
@@ -520,7 +544,8 @@ function plotSpectra(id, lam, rows, taus, hasInf) {
   let mx = 0;
   rows.forEach(r => r.forEach(v => { if (isFinite(v)) mx = Math.max(mx, Math.abs(v)); }));
   mx = mx || 1;
-  const X = i => padL + i / (lam.length - 1) * (cv.width - padL - padR);
+  const X = i => padL + (lam[i] - lam[0]) / ((lam[lam.length - 1] - lam[0]) || 1)
+    * (cv.width - padL - padR);
   const Y = v => padT + (1 - (v / mx + 1) / 2) * (cv.height - padT - padB);
   c.strokeStyle = "#e9e9e9"; c.lineWidth = dpr;
   c.beginPath(); c.moveTo(padL, Y(0)); c.lineTo(cv.width - padR, Y(0)); c.stroke();
@@ -577,8 +602,8 @@ function renderComp() {
       }).join("") + `</tbody></table>
       <div class="note ${st.recommended ? "ok" : "bad"}">${st.recommended
         ? `<b>${st.recommended}</b> component${st.recommended === 1 ? "" : "s"}. ` +
-          ((st.notes || []).some(n => n.includes("larger maximum"))
-            ? `This is the largest number tested.`
+          (st.limit === "tested" ? `This is the largest number tested.`
+            : st.limit === "unresolved" ? `Larger fits are not resolved by these data.`
             : `Adding another does not change these lifetimes.`) +
           ` Lifetimes marked * are shorter than the ${st.floor_fs.toFixed(0)} fs
            instrument response and cannot be resolved.`
@@ -632,11 +657,14 @@ function renderFitSets() {
   $("#stepfit").hidden = !S.sets.some(d => d.ok);
 }
 
+function clearFit() { S.fit = null; $("#fitout").innerHTML = ""; }
+
 async function doFit() {
   const id = $("#f-set").value;
   if (!id) return;
   const btn = $("#b-fit");
   btn.disabled = true;
+  S.fit = null;
   $("#fitout").innerHTML = `<p class="muted">Fitting…</p>`;
   try {
     const r = await api("/api/fit", { id, options: fitOpts() });
@@ -744,7 +772,7 @@ function redrawFit() {
   const r = S.fit;
   if (!r || r.error) return;
   if (r.das) plotSpectra("fitdas", r.wavelength, r.das, r.taus, r.has_infinite);
-  if (r.eas) plotSpectra("fiteas", r.wavelength, r.eas, r.taus, false);
+  if (r.eas) plotSpectra("fiteas", r.wavelength, r.eas, r.taus, r.has_infinite);
   if (r.traces && r.traces.length) plotTraces("fittr", r.traces);
 }
 
@@ -901,21 +929,26 @@ function renderReport() {
 
   const u = r.stages.uncertainty;
   if (u) {
+    const label = nm => nm.replace(/^tau_(\d+)_ps$/, "joint-fit lifetime $1 / ps");
     h += `<h3 class="sec">Error bars</h3>
       <table class="t"><thead><tr><th>Parameter</th><th class="n">value</th>
       <th class="n">1&sigma;</th><th class="n">if the chirp were fixed</th>
       <th class="n">widening</th></tr></thead><tbody>` +
-      u.names.map((nm, i) => `<tr><td>${esc(nm)}</td>
+      u.names.map((nm, i) => `<tr><td>${esc(label(nm))}</td>
         <td class="n">${sig(u.values[i], 5)}</td><td class="n">${sig(u.se[i], 3)}</td>
         <td class="n">${u.se_chirp_fixed[i] === null ? "&mdash;" : sig(u.se_chirp_fixed[i], 3)}</td>
         <td class="n">${u.inflation[i] === null ? "&mdash;"
           : (+u.inflation[i]).toFixed(2) + "&times;"}</td></tr>`).join("") +
       `</tbody></table>`;
+    if (u.names.some(nm => nm.startsWith("tau_")))
+      h += `<p class="help">The joint-fit lifetimes describe the signal near time
+        zero while the chirp is fitted. The sample lifetimes are in the Lifetimes
+        tab.</p>`;
     const tauIdx = u.names.map((n, i) => n.startsWith("tau_") ? i : -1).filter(i => i >= 0);
     if (tauIdx.length) {
       h += `<h3 class="sec">What a less certain chirp would cost</h3>
         <table class="t"><thead><tr><th>If time zero were known only to</th>` +
-        tauIdx.map(i => `<th class="n">${esc(u.names[i])}</th>`).join("") +
+        tauIdx.map(i => `<th class="n">${esc(label(u.names[i]))}</th>`).join("") +
         `</tr></thead><tbody>` +
         Object.keys(u.cost).map(fs => `<tr><td>${fs} fs</td>` +
           tauIdx.map(i => {
@@ -1030,16 +1063,19 @@ function plotHeat(id, m, xs, ys) {
   const dpr = sizeCanvas(cv, 200);
   const c = cv.getContext("2d");
   const z = decode(m), vmax = robustMax(z);
-  const img = new ImageData(m.cols, m.rows);
-  for (let i = 0; i < z.length; i++) {
-    const p = i * 4;
-    const v = isFinite(z[i]) ? Math.min(1, Math.abs(z[i]) / vmax) : 0;
-    const col = cmap(v);                      // one-sided: amplitude only
-    img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2];
-    img.data[p + 3] = 255;
+  const cols = columnsOnAxis(xs);
+  const img = new ImageData(cols.length, m.rows);
+  for (let r = 0; r < m.rows; r++) {
+    for (let k = 0; k < cols.length; k++) {
+      const s = z[r * m.cols + cols[k]];
+      const p = ((m.rows - 1 - r) * cols.length + k) * 4;   // low frequency at the bottom
+      const col = cmap(isFinite(s) ? Math.min(1, Math.abs(s) / vmax) : 0);
+      img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2];
+      img.data[p + 3] = 255;
+    }
   }
   const buf = document.createElement("canvas");
-  buf.width = m.cols; buf.height = m.rows;
+  buf.width = cols.length; buf.height = m.rows;
   buf.getContext("2d").putImageData(img, 0, 0);
   const padL = 40 * dpr, padB = 22 * dpr;
   c.clearRect(0, 0, cv.width, cv.height);
@@ -1048,7 +1084,7 @@ function plotHeat(id, m, xs, ys) {
   c.fillStyle = "#8a8a8a"; c.font = `${10 * dpr}px Lato,sans-serif`;
   c.textAlign = "right"; c.textBaseline = "top";
   c.fillText(`${Math.round(ys[ys.length - 1])}`, padL - 5 * dpr, 2 * dpr);
-  c.fillText(`${Math.round(ys[0])} cm`, padL - 5 * dpr, cv.height - padB - 12 * dpr);
+  c.fillText(`${Math.round(ys[0])} cm\u207B\u00B9`, padL - 5 * dpr, cv.height - padB - 12 * dpr);
   c.textAlign = "left";
   c.fillText(`${Math.round(xs[0])} nm`, padL, cv.height - padB + 4 * dpr);
   c.textAlign = "right";
@@ -1091,10 +1127,12 @@ function renderPost() {
         ${(p.notes || []).map(n => `<div class="note">${esc(n)}</div>`).join("")}
       </div>
     </div>`;
-  plotBand("sadscv", p.wavelength, p.sads_median, p.sads_lo, p.sads_hi);
+  plotBand("sadscv", p.wavelength, p.sads_median, p.sads_lo, p.sads_hi,
+           p.sads_median.map((_, i) => i < p.taus_median.length
+             ? `${(+p.taus_median[i]).toPrecision(3)} ps` : "non-decaying"));
 }
 
-function plotBand(id, lam, med, lo, hi) {
+function plotBand(id, lam, med, lo, hi, labels) {
   const cv = $("#" + id); if (!cv || !med || !med.length) return;
   const dpr = sizeCanvas(cv, 230);
   const c = cv.getContext("2d");
@@ -1104,7 +1142,8 @@ function plotBand(id, lam, med, lo, hi) {
   hi.forEach(r => r.forEach(v => { if (isFinite(v)) mx = Math.max(mx, Math.abs(v)); }));
   lo.forEach(r => r.forEach(v => { if (isFinite(v)) mx = Math.max(mx, Math.abs(v)); }));
   mx = mx || 1;
-  const X = i => padL + i / (lam.length - 1) * (cv.width - padL - padR);
+  const X = i => padL + (lam[i] - lam[0]) / ((lam[lam.length - 1] - lam[0]) || 1)
+    * (cv.width - padL - padR);
   const Y = v => padT + (1 - (v / mx + 1) / 2) * (cv.height - padT - padB);
   c.strokeStyle = "#e9e9e9"; c.lineWidth = dpr;
   c.beginPath(); c.moveTo(padL, Y(0)); c.lineTo(cv.width - padR, Y(0)); c.stroke();
@@ -1116,6 +1155,9 @@ function plotBand(id, lam, med, lo, hi) {
     hi[k].forEach((v, i) => { const x = X(i), y = Y(v); i ? c.lineTo(x, y) : c.moveTo(x, y); });
     for (let i = lo[k].length - 1; i >= 0; i--) c.lineTo(X(i), Y(lo[k][i]));
     c.closePath(); c.fill();
+    c.fillStyle = `rgb(${rgb})`; c.font = `${11 * dpr}px Lato,sans-serif`;
+    c.textAlign = "right";
+    c.fillText(labels[k], cv.width - padR, padT + 11 * dpr + k * 13 * dpr);
     c.strokeStyle = `rgb(${rgb})`; c.lineWidth = 1.7 * dpr;
     c.beginPath();
     row.forEach((v, i) => { const x = X(i), y = Y(v); i ? c.lineTo(x, y) : c.moveTo(x, y); });
@@ -1208,7 +1250,6 @@ function renderFluence() {
         <dl class="kv"><dt>first-order lifetime</dt>
           <dd>${sig(r.tau1_ps, 5)} ps</dd>
           <dt>R&sup2;</dt><dd>${sig(r.r_squared, 5)}</dd>
-          <dt>scales with fluence</dt><dd>r = ${r.linear_in_fluence.toFixed(4)}</dd>
           ${r.gamma_cm3_ps !== null ? `<dt>gamma</dt>
             <dd>${r.gamma_cm3_ps.toExponential(3)} cm&sup3;/ps</dd>` : ""}</dl>
         <table class="t" style="margin-top:.6rem"><thead><tr><th>Dataset</th>
@@ -1234,10 +1275,11 @@ async function run() {
   S.busy = true; hint(); S.shared = null;
   const o = opts();
   let donor = null;
+  const problems = [];
   try {
     for (let i = 0; i < chosen.length; i++) {
       const d = chosen[i];
-      d.state = "busy"; renderSets();
+      d.state = "busy"; d.coh = null; d.post = null; renderSets();
       status(`Correcting ${d.name}: ${i + 1} of ${chosen.length}…`);
       prog(i / chosen.length);
       const body = { id: d.id, options: { ...o } };
@@ -1247,11 +1289,13 @@ async function run() {
         d.result = res;
         const warned = (res.stages.chirp.notes || []).length +
           ((res.stages.diagnostics || {}).artifact_notes || []).length;
-        d.state = warned ? "warn" : "ok";
+        const k = res.stages.kinetics || {};
+        if (k.error) problems.push(`${d.name}: no lifetime fit, ${k.error}.`);
+        d.state = warned || k.error ? "warn" : "ok";
         if (o.shared_chirp && !donor) donor = d.id;
       } catch (e) {
         d.state = "bad"; d.result = null;
-        status(`${d.name}: ${e.message}`, "bad");
+        problems.push(`${d.name}: ${e.message}`);
       }
       renderSets();
     }
@@ -1271,7 +1315,7 @@ async function run() {
         status(`Sampling the posterior for ${d.name}…`);
         try {
           d.post = await api("/api/posterior", { id: d.id, options: {
-            n_steps: o.post_steps, scheme: o.scheme } });
+            n_steps: o.post_steps, scheme: o.scheme, infinite: o.infinite } });
         } catch (e) { d.post = { error: e.message }; }
       }
     }
@@ -1283,7 +1327,7 @@ async function run() {
       try {
         S.shared = await api("/api/shared",
           { ids: done.map(d => d.id), options: o });
-      } catch (e) { status("Series fit: " + e.message, "bad"); }
+      } catch (e) { problems.push("Series fit: " + e.message); }
     }
     $("#step3").hidden = done.length === 0;
     if (S.shared) S.tab = "series";
@@ -1291,9 +1335,10 @@ async function run() {
     if (want && TABS.some(([k]) => k === want)) S.tab = want;
     renderSets(); renderTabs(); renderAll(); showTab();
     if (done.length) {
-      status(`Done: ${done.length} of ${chosen.length} corrected.`, "ok");
+      status([`Done: ${done.length} of ${chosen.length} corrected.`, ...problems].join(" "),
+             problems.length ? "bad" : "ok");
       $("#step3").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    } else status(problems.join(" "), "bad");
   } finally {
     S.busy = false; hint(); setTimeout(() => prog(0), 600);
   }
@@ -1306,12 +1351,13 @@ function wire() {
   $("#drop").onclick = () => picker(false);
   $("#b-run").onclick = run;
   $("#b-fit").onclick = doFit;
+  $("#f-set").onchange = clearFit;
   $$('input[name="fitmode"]').forEach(r => { r.onchange = () => {
     $("#f-n").disabled = r.value !== "n" && !$("#f-n").value;
   }; });
   $("#b-clear").onclick = async () => {
     await api("/api/clear", {}).catch(() => {});
-    S.sets = []; S.active = null; S.shared = null; MAP = null;
+    S.sets = []; S.active = null; S.shared = null; MAP = null; clearFit();
     renderSets(); $("#step3").hidden = true; status("Cleared.");
   };
   $("#b-demo").onclick = async () => {

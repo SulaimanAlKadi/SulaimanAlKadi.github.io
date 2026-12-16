@@ -5,7 +5,7 @@
 
   var GLUE = [
     'import json, base64, traceback',
-    'from starling.server import Session, _jsonable',
+    'from starling.server import Session, _dumps',
     '_session = Session()',
     'def dispatch(route, payload_json):',
     '    s = _session',
@@ -38,9 +38,9 @@
     '            s.datasets.clear(); out = {"ok": True}',
     '        else:',
     '            out = {"error": "no such endpoint"}',
-    '        return json.dumps(out, default=_jsonable)',
+    '        return _dumps(out)',
     '    except Exception as exc:',
-    '        return json.dumps({"error": f"{type(exc).__name__}: {exc}", "trace": traceback.format_exc(limit=4)})',
+    '        return _dumps({"error": str(exc) or type(exc).__name__, "trace": traceback.format_exc(limit=4)})',
   ].join('\n');
 
   function b64bytes(b64) {

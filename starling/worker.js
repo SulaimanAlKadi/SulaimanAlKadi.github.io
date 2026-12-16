@@ -1,5 +1,5 @@
 // worker for the Starling engine
-importScripts('starling_src.js?v=5', 'engine.js?v=2');
+importScripts('starling_src.js?v=7', 'engine.js?v=3');
 
 var enginePromise = createStarlingEngine(function (msg) { postMessage({ type: 'progress', msg: msg }); });
 enginePromise.then(function () { postMessage({ type: 'ready' }); })

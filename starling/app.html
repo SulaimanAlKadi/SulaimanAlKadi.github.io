@@ -144,6 +144,8 @@ h3.sec:first-child{margin-top:0}
 .dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)}
 .dot.bad{background:var(--bad)} .dot.busy{background:var(--link)}
 @media (max-width:820px){.grid2{grid-template-columns:1fr}
+  #dswrap,#fitout,#pane-kin,#pane-comp,#pane-coh,#pane-post,#pane-series,#pane-fluence,
+  #pane-report{overflow-x:auto}
   .title-band h1{font-size:2.2rem}}
 </style>
 </head>
@@ -186,6 +188,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
       <button class="btn sm" id="b-clear" hidden>Remove all</button>
     </div>
     <p class="muted" style="font-size:.85rem;margin:.5rem 0 0">The example series is three simulated maps at falling pump fluence: lifetimes of 0.8&nbsp;ps, 14&nbsp;ps and one longer than the window, scattered pump at 405&nbsp;nm, and 158 and 402&nbsp;cm<sup>&minus;1</sup> wavepackets on the bleach. The true values are known, so you can check what Starling recovers.</p>
+    <p id="loadstatus" style="font-size:.85rem;margin:.5rem 0 0"></p>
     <div id="dswrap" hidden style="margin-top:1.2rem">
       <table class="t" id="dstable"></table>
     </div>
@@ -244,13 +247,13 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
       <div class="inner">
         <div class="optrow">
           <label>component counts to try <input type="text" id="o-orders" value="1,2,3,4"></label>
-          <label>or fix the lifetimes <input type="text" id="o-taus" placeholder="e.g. 0.5, 12"> ps</label>
+          <label>or start from <input type="text" id="o-taus" placeholder="e.g. 0.5, 12"> ps</label>
         </div>
         <div class="optrow">
           <label><input type="checkbox" id="o-infinite" checked> Include a non-decaying component</label>
           <label><input type="checkbox" id="o-sequential"> Also give sequential spectra (EAS)</label>
         </div>
-        <p class="help">Uses the largest number of components whose lifetimes are stable when another component is added. Lifetimes shorter than the instrument response are flagged and excluded.</p>
+        <p class="help">Uses the smallest number of components whose lifetimes are stable when another component is added. Lifetimes shorter than the instrument response are flagged and excluded.</p>
       </div>
     </details>
 
@@ -373,7 +376,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
           <label><input type="checkbox" id="f-artifact" checked>
             Remove the coherent artifact</label>
         </div>
-        <p class="help">Auto tests each correction on a subsampled copy and keeps it if time zero becomes flatter. Already-corrected maps are not modified.</p>
+        <p class="help">Auto tests each correction on a subsampled copy and keeps it if it lowers the residual. The chirp of an already-corrected map is not changed.</p>
         <div class="optrow">
           <label>delays from <input type="number" id="f-dlo" placeholder="all"
             step="0.1" size="6"> to <input type="number" id="f-dhi" aria-label="delay upper limit"
@@ -421,7 +424,7 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
         <img src="validation.png" alt="Time-zero error for 40 simulated runs, sorted; most are under 5% of the response width, and the two above 25% raised warnings" style="width:100%;height:auto;display:block">
         <p class="cap" style="margin-top:.6rem">Time-zero error in 40 simulated experiments with known ground truth
         (median 5.7 fs, 2.0% of the response). Open circles raised a warning, including both runs above 25%.
-        Lifetime error bars: z-score SD 1.03 over 80 repeats of one experiment (1.00 is exact).</p>
+        Error bars of the joint fit: z-score SD 1.03 over 80 repeats of one experiment (1.00 is exact). Errors in the Lifetimes tab do not include the uncertainty of the chirp correction and are about two times too small.</p>
       </div>
     </div>
   </section>
@@ -436,10 +439,10 @@ pump, then fits the kinetics. Your files are processed in this browser tab and a
 <footer><div class="wrap"><span>&copy; 2026 Sulaiman AlKadi</span>
 <span></span></div></footer>
 
-<script src="starling_src.js?v=5"></script>
-<script src="engine.js?v=2"></script>
-<script src="bridge.js?v=6"></script>
-<script src="app.js?v=9"></script>
+<script src="starling_src.js?v=7"></script>
+<script src="engine.js?v=3"></script>
+<script src="bridge.js?v=8"></script>
+<script src="app.js?v=10"></script>
 <script data-goatcounter="https://salkadi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
