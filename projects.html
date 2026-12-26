@@ -34,14 +34,14 @@
 
   <article class="tool" id="superspinner">
     <h2><a data-goatcounter-click="open-superspinner" href="demo.html">SuperSpinner</a></h2>
-    <p class="sub">Neural-network spin-Hamiltonian extraction from CW-EPR spectra</p>
+    <p class="sub">Neural network extraction of spin-Hamiltonians from EPR spectra</p>
     <p>Extracting spin-Hamiltonian parameters (g-values, hyperfine interactions, linewidths, etc.) from a continuous-wave EPR spectrum is often a labor-intensive manual search, and automatic fitting with programs like EasySpin requires starting points close to the true parameters. SuperSpinner replaces the search with a single pass. Here, a neural network trained on over 60,000 EasySpin simulations returns the g and hyperfine tensors with uncertainties, the central nucleus, and an EasySpin starting point within a second. On 3,000 held-out test spectra, the median g error is 0.003. One limitation is that it currently works only for S&nbsp;=&nbsp;&frac12; species, but I am working to extend it to higher-spin systems.</p>
     <p class="links"><a data-goatcounter-click="open-superspinner" href="demo.html">App</a> &middot; <a href="demo.html#notes">Limitations and references</a> &middot; <a data-goatcounter-click="superspinner-code-request" href="#" data-email="idakla.w.namialus|moc.liamg" data-subject="SuperSpinner">Code on request</a></p>
   </article>
 
   <article class="tool" id="starling">
     <h2><a data-goatcounter-click="open-starling" href="starling/app.html">Starling</a></h2>
-    <p class="sub">Transient-absorption pipeline</p>
+    <p class="sub">Transient-absorption data processing</p>
     <p>Femtosecond transient-absorption surfaces require manual corrections that many analysis programs leave to the user. The most notable arises when the white-light probe is chirped, which gives each wavelength its own time zero. Typically, the user places these time zeros by eye and fits them to a polynomial, which can distort the kinetics, particularly for lifetimes close to the instrument response. Starling fits time zero at every wavelength at once, constrained to a physical group delay, removes the coherent artifact and scattered pump, and refines the chirp, instrument response, and lifetimes together. Across 40 simulated experiments, the median time-zero error was 2.0% of the instrument-response width, and both runs above 25% raised a warning.</p>
     <p class="links"><a data-goatcounter-click="open-starling" href="starling/app.html">App</a> &middot; <a href="starling/app.html#about">Notes and references</a> &middot; <a data-goatcounter-click="starling-code-request" href="#" data-email="idakla.w.namialus|moc.liamg" data-subject="Starling">Full program on request</a></p>
   </article>
@@ -55,7 +55,7 @@
 
   <article class="tool" id="bz">
     <h2><a data-goatcounter-click="open-bz" href="bz.html">Belousov&ndash;Zhabotinsky simulation</a></h2>
-    <p class="sub">Barkley model of an excitable medium</p>
+    <p class="sub">Model of an oscillatory reaction with a Barkley excitable medium model</p>
     <p>While looking for more interesting screen savers some time ago, I became interested in the Belousov&ndash;Zhabotinsky (BZ) reaction, a classic example of a nonlinear chemical oscillator. Non-equilibrium electron transfer cycles the iron catalyst between orange-red [Fe(phen)<sub>3</sub>]<sup>2+</sup> and blue [Fe(phen)<sub>3</sub>]<sup>3+</sup> via an autocatalytic delayed-feedback process. The overall reaction is driven by the free energy of malonic acid oxidation with bromate, and it can last for upwards of an hour. The BZ reaction is well known for its rich patterns, and you might recognize it from <a href="https://www.youtube.com/@NileRed">NileRed&rsquo;s YouTube profile picture</a>. This is a simple, qualitative simulator that solves the Barkley activator&ndash;inhibitor model, which is similar to the predator&ndash;prey equations taught in many differential-equations classes (which, fun fact, were originally developed to describe chemical kinetics). Numerically solving this system to obtain the observed patterns takes about 30 lines of code, with roughly another 200 lines for the graphics and interaction.</p>
     <p class="links"><a data-goatcounter-click="open-bz" href="bz.html">Simulation</a></p>
   </article>
