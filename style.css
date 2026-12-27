@@ -152,6 +152,7 @@ h1, h2, h3 { font-family: var(--sans); color: var(--heading); font-weight: 700; 
 /* footer */
 footer { border-top: 1px solid var(--rule); margin-top: 3rem; padding: 1.2rem 0 2.5rem; font-size: .85rem; color: var(--ink-3); }
 footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.5rem; }
+footer .ai-note { flex-basis: 100%; margin: 0; font-size: .75rem; }
 
 /* SuperSpinner demo page */
 .btn { display: inline-flex; align-items: center; padding: .5rem 1rem; border: 1px solid var(--rule); border-radius: 3px; font-family: var(--sans); font-size: .9rem; font-weight: 700; color: var(--heading); background: #fff; cursor: pointer; }
